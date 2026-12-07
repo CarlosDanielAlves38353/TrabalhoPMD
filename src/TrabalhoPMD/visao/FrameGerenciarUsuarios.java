@@ -321,7 +321,7 @@ public class FrameGerenciarUsuarios extends javax.swing.JFrame {
         return botao;
     }
 
-    private void carregarUsuarios() {
+        private void carregarUsuarios() {
 
         modeloTabela.setRowCount(0);
 
@@ -341,17 +341,7 @@ public class FrameGerenciarUsuarios extends javax.swing.JFrame {
 
         } catch (PersistenceException e) {
             // O DAO lança essa exceção quando ainda não existem usuários.
-            // Nesse caso, a tabela permanece vazia.
-            //Teste 
-
-            e.printStackTrace();
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Erro ao carregar usuários:\n" + e.getMessage(),
-                    "Erro",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            // Nesse caso, a tabela simplesmente fica vazia.
         }
 
         labelTotal.setText(
@@ -364,7 +354,7 @@ public class FrameGerenciarUsuarios extends javax.swing.JFrame {
         modeloTabela.fireTableDataChanged();
     }
 
-    private void buscarUsuario() {
+        private void buscarUsuario() {
 
         String texto = campoBusca.getText().trim();
 
@@ -380,22 +370,25 @@ public class FrameGerenciarUsuarios extends javax.swing.JFrame {
 
             int id = Integer.parseInt(texto);
 
-            ordenadorTabela.setRowFilter(
-                    RowFilter.regexFilter("^" + id + "$", 0)
-            );
+            // Busca de verdade no DAO; lança exceção se o ID não existir
+            daoUsuario.buscar(id);
 
-            if (tabelaUsuarios.getRowCount() == 0) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Nenhum usuário encontrado com esse ID."
-                );
-            }
+            ordenadorTabela.setRowFilter(
+                    RowFilter.numberFilter(RowFilter.ComparisonType.EQUAL, id, 0)
+            );
 
         } catch (NumberFormatException e) {
 
             JOptionPane.showMessageDialog(
                     this,
                     "O ID precisa ser um número inteiro."
+            );
+
+        } catch (PersistenceException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Nenhum usuário encontrado com esse ID."
             );
         }
     }

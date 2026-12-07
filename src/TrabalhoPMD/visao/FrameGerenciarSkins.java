@@ -1,286 +1,584 @@
-
 package TrabalhoPMD.visao;
 
-import TrabalhoPMD.modelo.Usuario;
 import TrabalhoPMD.dados.BancoDados;
 import TrabalhoPMD.dados.EntidadeDAO;
 import TrabalhoPMD.dados.PersistenceException;
 import TrabalhoPMD.modelo.Skin;
+import TrabalhoPMD.modelo.Usuario;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridLayout;
+import java.awt.RenderingHints;
+
+import javax.swing.Box;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.RowFilter;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 
 public class FrameGerenciarSkins extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameGerenciarSkins.class.getName());
+
     private Usuario usuarioLogado;
-    private final EntidadeDAO<Skin> daoSkin = BancoDados.getInstancia().getDAO(Skin.class);
-    
-    
+
+    private final EntidadeDAO<Skin> daoSkin
+            = BancoDados.getInstancia().getDAO(Skin.class);
+
+    private JTable tabelaSkins;
+    private DefaultTableModel modeloTabela;
+    private TableRowSorter<DefaultTableModel> ordenadorTabela;
+
+    private JTextField campoBusca;
+    private JLabel labelTotal;
+
+    private final Color AZUL = new Color(32, 25, 95);
+    private final Color LAVANDA = new Color(201, 214, 255);
+    private final Color FUNDO = new Color(246, 247, 252);
+    private final Color BRANCO = Color.WHITE;
+
     public FrameGerenciarSkins() {
         this(null);
     }
 
     public FrameGerenciarSkins(Usuario usuarioLogado) {
-        initComponents();
+
         this.usuarioLogado = usuarioLogado;
-        setTitle("Skin Collection - Gerenciar Skins");
-        setLocationRelativeTo(null);
+
+        setTitle("Skin Collection - Gerenciar skins");
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setSize(1000, 650);
+        setMinimumSize(new Dimension(850, 550));
+        setLocationRelativeTo(null);
+
+        construirInterface();
         carregarSkins();
     }
 
-    private void carregarSkins() {
-    DefaultTableModel modeloTabela = (DefaultTableModel) jTable1.getModel();
-    modeloTabela.setRowCount(0);
-    try {
-        Skin[] skins = daoSkin.carregar();
-        for (Skin s : skins) {
-            modeloTabela.addRow(new Object[]{
-                s.getId(),
-                s.getNome(),
-                s.getJogo(),
-                s.getRaridade()
-            });
-        }
-    } catch (PersistenceException e) {
-        // P/ a tabela vazia
-    }
-}
-    
-    
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    // =====================================
+    // INTERFACE
+    // =====================================
+    private void construirInterface() {
 
-        jLabel1 = new javax.swing.JLabel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
+        JPanel principal = new JPanel(new BorderLayout(0, 20));
+        principal.setBackground(FUNDO);
+        principal.setBorder(new EmptyBorder(25, 30, 25, 30));
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        // Cabeçalho
+        JPanel cabecalho = new JPanel(new BorderLayout());
+        cabecalho.setOpaque(false);
 
-        jLabel1.setText("        Gerenciar Skins");
+        JPanel textos = new JPanel();
+        textos.setOpaque(false);
+        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
-            new String [] {
-                "ID", "Nome da Skin", "Jogo", "Raridade"
+        JLabel titulo = new JLabel("Gerenciar skins");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 27));
+        titulo.setForeground(AZUL);
+
+        JLabel subtitulo = new JLabel("Consulte, cadastre e gerencie as skins do sistema.");
+        subtitulo.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        subtitulo.setForeground(new Color(110, 110, 125));
+
+        textos.add(titulo);
+        textos.add(Box.createVerticalStrut(6));
+        textos.add(subtitulo);
+
+        JButton botaoVoltar = criarBotao("Voltar", AZUL);
+        botaoVoltar.addActionListener(e -> voltarAoMenu());
+
+        cabecalho.add(textos, BorderLayout.CENTER);
+        cabecalho.add(botaoVoltar, BorderLayout.EAST);
+
+        // Barra de busca
+        JPanel barraBusca = new JPanel(new BorderLayout(10, 0));
+        barraBusca.setOpaque(false);
+
+        JPanel buscaEsquerda = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        buscaEsquerda.setOpaque(false);
+
+        JLabel labelBusca = new JLabel("ID da skin:");
+        labelBusca.setFont(new Font("SansSerif", Font.BOLD, 13));
+        labelBusca.setForeground(AZUL);
+
+        campoBusca = new JTextField(13);
+        campoBusca.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        campoBusca.setPreferredSize(new Dimension(160, 36));
+        campoBusca.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(220, 222, 235)),
+                new EmptyBorder(5, 10, 5, 10)));
+
+        JButton botaoBuscar = criarBotao("Buscar", AZUL);
+        JButton botaoLimpar = criarBotao("Limpar", new Color(115, 120, 140));
+
+        botaoBuscar.addActionListener(e -> buscarSkin());
+        botaoLimpar.addActionListener(e -> limparBusca());
+        campoBusca.addActionListener(e -> buscarSkin());
+
+        buscaEsquerda.add(labelBusca);
+        buscaEsquerda.add(campoBusca);
+        buscaEsquerda.add(botaoBuscar);
+        buscaEsquerda.add(botaoLimpar);
+
+        JButton botaoNova = criarBotao(" + Nova skin", AZUL);
+        botaoNova.addActionListener(e -> novaSkin());
+
+        barraBusca.add(buscaEsquerda, BorderLayout.WEST);
+        barraBusca.add(botaoNova, BorderLayout.EAST);
+
+        // Título da tabela
+        JPanel topoTabela = new JPanel(new BorderLayout());
+        topoTabela.setOpaque(false);
+
+        JLabel tituloTabela = new JLabel("Skins cadastradas");
+        tituloTabela.setFont(new Font("SansSerif", Font.BOLD, 16));
+        tituloTabela.setForeground(AZUL);
+
+        labelTotal = new JLabel("0 skins");
+        labelTotal.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        labelTotal.setForeground(new Color(115, 115, 130));
+
+        topoTabela.add(tituloTabela, BorderLayout.WEST);
+        topoTabela.add(labelTotal, BorderLayout.EAST);
+
+        // Tabela
+        modeloTabela = new DefaultTableModel(
+                new Object[]{"ID", "Nome", "Jogo", "Raridade"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int linha, int coluna) {
+                return false;
             }
-        ));
-        jScrollPane1.setViewportView(jTable1);
 
-        jButton1.setText("Novo");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
+            @Override
+            public Class<?> getColumnClass(int coluna) {
+                return coluna == 0 ? Integer.class : String.class;
+            }
+        };
 
-        jButton2.setText("Editar");
-        jButton2.addActionListener(this::jButton2ActionPerformed);
+        tabelaSkins = new JTable(modeloTabela);
+        tabelaSkins.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        tabelaSkins.setRowHeight(44);
+        tabelaSkins.setBackground(BRANCO);
+        tabelaSkins.setForeground(new Color(55, 57, 75));
+        tabelaSkins.setSelectionBackground(new Color(230, 234, 255));
+        tabelaSkins.setSelectionForeground(AZUL);
+        tabelaSkins.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabelaSkins.setFillsViewportHeight(true);
+        tabelaSkins.setShowGrid(false);
+        tabelaSkins.setIntercellSpacing(new Dimension(0, 1));
 
-        jButton3.setText("Excluir");
-        jButton3.addActionListener(this::jButton3ActionPerformed);
+        tabelaSkins.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
+        tabelaSkins.getTableHeader().setBackground(AZUL);
+        tabelaSkins.getTableHeader().setForeground(BRANCO);
+        tabelaSkins.getTableHeader().setPreferredSize(new Dimension(0, 38));
 
-        jButton4.setText("Voltar");
-        jButton4.addActionListener(this::jButton4ActionPerformed);
+        // Ordenação por qualquer coluna (clique no cabeçalho)
+        ordenadorTabela = new TableRowSorter<>(modeloTabela);
+        tabelaSkins.setRowSorter(ordenadorTabela);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(363, 363, 363))
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(125, 125, 125)
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 572, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(30, 30, 30)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, 127, Short.MAX_VALUE)))
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(23, Short.MAX_VALUE))
+        DefaultTableCellRenderer renderizador = new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable tabela, Object valor, boolean selecionado,
+                    boolean foco, int linha, int coluna) {
+
+                super.getTableCellRendererComponent(
+                        tabela, valor, selecionado, foco, linha, coluna);
+
+                if (!selecionado) {
+                    setBackground(linha % 2 == 0 ? BRANCO : new Color(248, 249, 255));
+                    setForeground(new Color(55, 57, 75));
+                }
+
+                setBorder(new EmptyBorder(0, 12, 0, 12));
+
+                return this;
+            }
+        };
+
+        for (int i = 0; i < tabelaSkins.getColumnCount(); i++) {
+            tabelaSkins.getColumnModel().getColumn(i).setCellRenderer(renderizador);
+        }
+
+        JScrollPane scrollTabela = new JScrollPane(tabelaSkins);
+        scrollTabela.setBorder(new LineBorder(new Color(230, 230, 240)));
+        scrollTabela.getViewport().setBackground(BRANCO);
+
+        // Cartão da tabela
+        JPanel cartaoTabela = new PainelArredondado(BRANCO, new Color(230, 232, 242));
+        cartaoTabela.setLayout(new BorderLayout(0, 15));
+        cartaoTabela.setBorder(new EmptyBorder(22, 22, 22, 22));
+        cartaoTabela.add(topoTabela, BorderLayout.NORTH);
+        cartaoTabela.add(scrollTabela, BorderLayout.CENTER);
+
+        // Botões inferiores
+        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        rodape.setOpaque(false);
+
+        JButton botaoEditar = criarBotao("Editar selecionada", AZUL);
+        JButton botaoExcluir = criarBotao("Excluir selecionada", new Color(160, 55, 70));
+        JButton botaoAtualizar = criarBotao("Atualizar tabela", new Color(115, 120, 140));
+
+        botaoEditar.addActionListener(e -> editarSkin());
+        botaoExcluir.addActionListener(e -> excluirSkin());
+        botaoAtualizar.addActionListener(e -> {
+            limparBusca();
+            carregarSkins();
+        });
+
+        rodape.add(botaoEditar);
+        rodape.add(botaoExcluir);
+        rodape.add(botaoAtualizar);
+
+        // Organização final
+        JPanel topo = new JPanel(new BorderLayout(0, 18));
+        topo.setOpaque(false);
+        topo.add(cabecalho, BorderLayout.NORTH);
+        topo.add(barraBusca, BorderLayout.SOUTH);
+
+        principal.add(topo, BorderLayout.NORTH);
+        principal.add(cartaoTabela, BorderLayout.CENTER);
+        principal.add(rodape, BorderLayout.SOUTH);
+
+        setContentPane(principal);
+    }
+
+    private JButton criarBotao(String texto, Color cor) {
+
+        JButton botao = new JButton(texto);
+
+        botao.setFont(new Font("SansSerif", Font.BOLD, 12));
+        botao.setForeground(BRANCO);
+        botao.setBackground(cor);
+        botao.setFocusPainted(false);
+        botao.setBorder(new EmptyBorder(10, 16, 10, 16));
+        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        return botao;
+    }
+
+    // =====================================
+    // OPERAÇÕES
+    // =====================================
+    private void carregarSkins() {
+
+        modeloTabela.setRowCount(0);
+
+        try {
+
+            Skin[] skins = daoSkin.carregar();
+
+            for (Skin s : skins) {
+                modeloTabela.addRow(new Object[]{
+                    s.getId(),
+                    s.getNome(),
+                    s.getJogo(),
+                    s.getRaridade()
+                });
+            }
+
+        } catch (PersistenceException e) {
+            // Conjunto vazio: a tabela simplesmente fica vazia.
+        }
+
+        labelTotal.setText(
+                modeloTabela.getRowCount()
+                + (modeloTabela.getRowCount() == 1 ? " skin" : " skins")
         );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 351, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(14, 14, 14)
-                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 59, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(18, 18, 18)
-                .addComponent(jButton4, javax.swing.GroupLayout.DEFAULT_SIZE, 57, Short.MAX_VALUE)
-                .addGap(22, 22, 22))
-        );
+    }
 
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
+    private void buscarSkin() {
 
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        int linha = jTable1.getSelectedRow();
-        
-        if (linha == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Selecione uma skin na tabela.");
+        String texto = campoBusca.getText().trim();
+
+        if (texto.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Digite o ID que deseja buscar.");
             return;
         }
 
-        int linhaModelo = jTable1.convertRowIndexToModel(linha);
-        int id = (int) jTable1.getModel().getValueAt(linhaModelo, 0);
-        String nomeSkin = (String) jTable1.getModel().getValueAt(linhaModelo, 1);
+        try {
 
-        int confirmacao = javax.swing.JOptionPane.showConfirmDialog(this, "Excluir a skin \"" + nomeSkin + "\"?", "Confirmar", javax.swing.JOptionPane.YES_NO_OPTION);
+            int id = Integer.parseInt(texto);
 
-        if (confirmacao == javax.swing.JOptionPane.YES_OPTION) {
-            try {
-                daoSkin.apagar(id);
-                daoSkin.persistir();
-                carregarSkins();
-                javax.swing.JOptionPane.showMessageDialog(this, "Skin excluída!");
-            } catch (PersistenceException e) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Erro ao excluir: " + e.getMessage());
-            }
+            // Busca de verdade no DAO; lança exceção se o ID não existir
+            daoSkin.buscar(id);
+
+            ordenadorTabela.setRowFilter(
+                    RowFilter.numberFilter(RowFilter.ComparisonType.EQUAL, id, 0)
+            );
+
+        } catch (NumberFormatException e) {
+
+            JOptionPane.showMessageDialog(this, "O ID precisa ser um número inteiro.");
+
+        } catch (PersistenceException e) {
+
+            JOptionPane.showMessageDialog(this, "Nenhuma skin encontrada com esse ID.");
         }
-    }//GEN-LAST:event_jButton3ActionPerformed
+    }
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        javax.swing.JTextField txtNome = new javax.swing.JTextField();
-        javax.swing.JTextField txtJogo = new javax.swing.JTextField();
-        javax.swing.JTextField txtRaridade = new javax.swing.JTextField();
-        javax.swing.JPanel painel = new javax.swing.JPanel(new java.awt.GridLayout(0, 2, 5, 5));
-        painel.add(new javax.swing.JLabel("Nome:"));
-        painel.add(txtNome);
-        painel.add(new javax.swing.JLabel("Jogo:"));
-        painel.add(txtJogo);
-        painel.add(new javax.swing.JLabel("Raridade:"));
-        painel.add(txtRaridade);
+    private void limparBusca() {
 
-        int opcao = javax.swing.JOptionPane.showConfirmDialog(this, painel, "Nova Skin", javax.swing.JOptionPane.OK_CANCEL_OPTION);
+        campoBusca.setText("");
+        ordenadorTabela.setRowFilter(null);
+    }
 
-        if (opcao == javax.swing.JOptionPane.OK_OPTION) {
-            String nome = txtNome.getText().trim();
-            String jogo = txtJogo.getText().trim();
-            String raridade = txtRaridade.getText().trim();
-            
-            if (nome.isEmpty() || jogo.isEmpty() || raridade.isEmpty()) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Preencha todos os campos!");
+    private void novaSkin() {
+
+        String[] dados = mostrarFormulario(null);
+
+        if (dados == null) {
+            return;
+        }
+
+        try {
+
+            Skin nova = new Skin(proximoId(), dados[0], dados[1], dados[2], usuarioLogado);
+
+            daoSkin.salvar(nova);
+
+            carregarSkins();
+
+            JOptionPane.showMessageDialog(this, "Skin cadastrada com sucesso!");
+
+        } catch (PersistenceException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Erro ao cadastrar skin:\n" + e.getMessage(),
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void editarSkin() {
+
+        int id = obterIdSelecionado();
+
+        if (id == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione uma skin na tabela.");
+            return;
+        }
+
+        try {
+
+            Skin existente = daoSkin.buscar(id);
+
+            String[] dados = mostrarFormulario(existente);
+
+            if (dados == null) {
                 return;
             }
 
-            try {
-                int id = 1;
-                try {
-                    for (Skin s : daoSkin.carregar()) {
-                        if (s.getId() >= id) id = s.getId() + 1;
-                    }
-                } catch (PersistenceException e) {}
+            existente.setNome(dados[0]);
+            existente.setJogo(dados[1]);
+            existente.setRaridade(dados[2]);
 
-                Skin nova = new Skin(id, nome, jogo, raridade, usuarioLogado);
-                daoSkin.salvar(nova);
-                daoSkin.persistir();
-                carregarSkins();
-                javax.swing.JOptionPane.showMessageDialog(this, "Skin cadastrada com sucesso!");
-            } catch (PersistenceException e) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Erro ao salvar: " + e.getMessage());
-            }
-        } 
-    }//GEN-LAST:event_jButton1ActionPerformed
+            daoSkin.atualizar(existente);
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        int linha = jTable1.getSelectedRow();
-        if (linha == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Selecione uma skin na tabela.");
+            carregarSkins();
+
+            JOptionPane.showMessageDialog(this, "Skin atualizada com sucesso!");
+
+        } catch (PersistenceException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Erro ao atualizar skin:\n" + e.getMessage(),
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void excluirSkin() {
+
+        int id = obterIdSelecionado();
+
+        if (id == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione uma skin na tabela.");
             return;
         }
 
-        int linhaModelo = jTable1.convertRowIndexToModel(linha);
-        int id = (int) jTable1.getModel().getValueAt(linhaModelo, 0);
+        int confirmacao = JOptionPane.showConfirmDialog(
+                this,
+                "Tem certeza que deseja excluir a skin de ID " + id + "?",
+                "Confirmar exclusão",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmacao != JOptionPane.YES_OPTION) {
+            return;
+        }
 
         try {
-            Skin skin = daoSkin.buscar(id);
-            javax.swing.JTextField txtNome = new javax.swing.JTextField(skin.getNome());
-            javax.swing.JTextField txtJogo = new javax.swing.JTextField(skin.getJogo());
-            javax.swing.JTextField txtRaridade = new javax.swing.JTextField(skin.getRaridade());
-            javax.swing.JPanel painel = new javax.swing.JPanel(new java.awt.GridLayout(0, 2, 5, 5));
-            painel.add(new javax.swing.JLabel("Nome:"));
-            painel.add(txtNome);
-            painel.add(new javax.swing.JLabel("Jogo:"));
-            painel.add(txtJogo);
-            painel.add(new javax.swing.JLabel("Raridade:"));
-            painel.add(txtRaridade);
 
-            int opcao = javax.swing.JOptionPane.showConfirmDialog(this, painel, 
-                "Editar Skin", javax.swing.JOptionPane.OK_CANCEL_OPTION);
+            daoSkin.apagar(id);
 
-            if (opcao == javax.swing.JOptionPane.OK_OPTION) {
-                skin.setNome(txtNome.getText().trim());
-                skin.setJogo(txtJogo.getText().trim());
-                skin.setRaridade(txtRaridade.getText().trim());
-                daoSkin.atualizar(skin);
-                daoSkin.persistir();
-                carregarSkins();
-                javax.swing.JOptionPane.showMessageDialog(this, "Skin atualizada!");
-            }
+            carregarSkins();
+
+            JOptionPane.showMessageDialog(this, "Skin excluída com sucesso!");
+
         } catch (PersistenceException e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Erro ao editar: " + e.getMessage());
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Erro ao excluir skin:\n" + e.getMessage(),
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
-    }//GEN-LAST:event_jButton2ActionPerformed
-
-    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-        new FrameMenuAdmin(usuarioLogado).setVisible(true);
-        this.dispose();
-    }//GEN-LAST:event_jButton4ActionPerformed
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new FrameGerenciarSkins().setVisible(true));
     }
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
-    // End of variables declaration//GEN-END:variables
+    private int proximoId() {
+
+        int maiorId = 0;
+
+        try {
+
+            for (Skin s : daoSkin.carregar()) {
+                if (s.getId() > maiorId) {
+                    maiorId = s.getId();
+                }
+            }
+
+        } catch (PersistenceException e) {
+            // Nenhuma skin cadastrada ainda.
+        }
+
+        return maiorId + 1;
+    }
+
+    /**
+     * Mostra o formulário e devolve {nome, jogo, raridade}, ou null se o
+     * usuário cancelar. Se faltar algum campo, avisa e reabre o formulário
+     * mantendo o que já foi digitado.
+     */
+    private String[] mostrarFormulario(Skin existente) {
+
+        JTextField campoNome = new JTextField(existente == null ? "" : existente.getNome());
+        JTextField campoJogo = new JTextField(existente == null ? "" : existente.getJogo());
+        JTextField campoRaridade = new JTextField(existente == null ? "" : existente.getRaridade());
+
+        JPanel formulario = new JPanel(new GridLayout(0, 2, 10, 10));
+
+        formulario.add(new JLabel("Nome:"));
+        formulario.add(campoNome);
+
+        formulario.add(new JLabel("Jogo:"));
+        formulario.add(campoJogo);
+
+        formulario.add(new JLabel("Raridade:"));
+        formulario.add(campoRaridade);
+
+        while (true) {
+
+            int resultado = JOptionPane.showConfirmDialog(
+                    this,
+                    formulario,
+                    existente == null ? "Nova skin" : "Editar skin",
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE
+            );
+
+            if (resultado != JOptionPane.OK_OPTION) {
+                return null;
+            }
+
+            String nome = campoNome.getText().trim();
+            String jogo = campoJogo.getText().trim();
+            String raridade = campoRaridade.getText().trim();
+
+            if (nome.isEmpty() || jogo.isEmpty() || raridade.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Preencha o nome, o jogo e a raridade.");
+                continue;
+            }
+
+            return new String[]{nome, jogo, raridade};
+        }
+    }
+
+    private int obterIdSelecionado() {
+
+        int linhaSelecionada = tabelaSkins.getSelectedRow();
+
+        if (linhaSelecionada == -1) {
+            return -1;
+        }
+
+        int linhaModelo = tabelaSkins.convertRowIndexToModel(linhaSelecionada);
+
+        return (Integer) modeloTabela.getValueAt(linhaModelo, 0);
+    }
+
+    private void voltarAoMenu() {
+
+        FrameMenuAdmin menu = new FrameMenuAdmin(usuarioLogado);
+
+        menu.setLocationRelativeTo(null);
+        menu.setVisible(true);
+
+        this.dispose();
+    }
+
+    // =====================================
+    // PAINEL ARREDONDADO
+    // =====================================
+    private class PainelArredondado extends JPanel {
+
+        private final Color corFundo;
+        private final Color corBorda;
+
+        public PainelArredondado(Color fundo, Color borda) {
+            this.corFundo = fundo;
+            this.corBorda = borda;
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(corFundo);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+
+            g2.setColor(corBorda);
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+
+            g2.dispose();
+
+            super.paintComponent(g);
+        }
+    }
+
+    public static void main(String args[]) {
+        java.awt.EventQueue.invokeLater(() -> new FrameGerenciarSkins().setVisible(true));
+    }
 }

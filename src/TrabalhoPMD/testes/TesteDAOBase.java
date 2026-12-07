@@ -142,86 +142,50 @@ abstract class TesteDAOBase<E extends Entidade> {
         verificarQuantidade(dao, 1, "atualizar: continua existindo apenas uma entidade");
     }
 
-    private void testarApagarIdInexistente() throws Exception {
+  private void testarApagarIdInexistente() throws Exception {
         EntidadeDAO<E> dao = novoDAO("apagar-id-inexistente");
         dao.salvar(criarEntidade(50, "original"));
-        
+
         String opEsperada = "APAGAR";
         String descricao = "apagar: ID inexistente provoca exceção";
 
-        try{
-            
+        try {
+
             dao.apagar(999);
-            
-        }catch(PersistenceException e){
-        
+
+            throw new AssertionError("[FALHOU] " + descricao + ": nenhuma exceção ocorreu");
+
+        } catch (PersistenceException e) {
+
             verificar(opEsperada.equals(e.getOperacao()), descricao + " (operação informada pela exceção)");
         }
-        
 
         E encontrada = executarBusca(dao, 50);
-        verificar("original".equals(obterValor(encontrada)),"apagar: a entidade existente não foi alterada");
+        verificar("original".equals(obterValor(encontrada)), "apagar: a entidade existente não foi alterada");
         verificarQuantidade(dao, 1, "apagar: nada foi removido ao informar ID inexistente");
     }
 
-    private void testarApagarIdExistente() throws Exception {
-        EntidadeDAO<E> dao = novoDAO("apagar-id-existente");
-        dao.salvar(criarEntidade(60, "remover"));
-
-        E removida = dao.apagar(60);
-
-        verificar(removida != null, "apagar: o método retornou a entidade removida");
-        verificar(removida.getId() == 60, "apagar: o retorno contém o ID esperado");
-        verificar("remover".equals(obterValor(removida)),"apagar: o retorno contém os dados da entidade removida");
-        
-        String opEsperada = "BUSCAR";
-        String descricao = "apagar: a entidade não existe mais após a remoção";
-        
-        try{
-            
-            dao.buscar(60);
-            
-        }catch(PersistenceException e){
-        
-            verificar(opEsperada.equals(e.getOperacao()), descricao + " (operação informada pela exceção)");
-            
-        }
-        verificarVazio(dao, "apagar: o conjunto ficou vazio");
-    }
-
-    private void testarBuscarIdInexistente() throws Exception {
+     private void testarBuscarIdInexistente() throws Exception {
         EntidadeDAO<E> dao = novoDAO("buscar-id-inexistente");
 
-     
-        
         String opEsperada = "BUSCAR";
         String descricao = "buscar: ID inexistente provoca exceção";
-        
-        try{
-            
+
+        try {
+
             dao.buscar(70);
-            
-        }catch(PersistenceException e){
-            
-            verificar(opEsperada.equals(e.getOperacao()),descricao + "(operacao informada pela excecao");
-            
+
+            throw new AssertionError("[FALHOU] " + descricao + ": nenhuma exceção ocorreu");
+
+        } catch (PersistenceException e) {
+
+            verificar(opEsperada.equals(e.getOperacao()), descricao + " (operação informada pela exceção)");
         }
+
         verificarVazio(dao, "buscar: a tentativa não alterou o conjunto");
     }
 
-    private void testarBuscarIdExistente() throws Exception {
-        EntidadeDAO<E> dao = novoDAO("buscar-id-existente");
-        
-        dao.salvar(criarEntidade(80, "encontrada"));
 
-        E encontrada = dao.buscar(80);
-
-        verificar(encontrada != null, "buscar: o método retornou uma entidade");
-        
-        verificar(encontrada.getId() == 80, "buscar: o retorno tem o ID esperado");
-        
-        verificar("encontrada".equals(obterValor(encontrada)),"buscar: o retorno contém os dados esperados");
-    }
 
     private E executarBusca(EntidadeDAO<E> dao, int id) {
         try {

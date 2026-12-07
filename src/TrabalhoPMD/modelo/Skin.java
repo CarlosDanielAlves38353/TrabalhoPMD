@@ -3,9 +3,9 @@ package TrabalhoPMD.modelo;
 public class Skin extends Entidade {
 
 
-    /*Alterar DPS */
-//    private static final long serialVersionUID = -4731270119128210323L;
-    /*- preserva a compatibilidade com os dados serializados pela versão anterior dessa classe. */
+/*- preserva a compatibilidade com os dados serializados pela versão anterior dessa classe. */
+   private static final long serialVersionUID = -4731270119128210323L;
+  
 
     private String nome;
     private String jogo;

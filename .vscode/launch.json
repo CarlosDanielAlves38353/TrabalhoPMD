@@ -3,6 +3,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "VerUsuarios",
+            "request": "launch",
+            "mainClass": "TrabalhoPMD.VerUsuarios",
+            "projectName": "TrabalhoPMD-TP2_c90ba424"
+        },
+        {
+            "type": "java",
             "name": "Executar Trabalho PMD",
             "request": "launch",
             "mainClass": "TrabalhoPMD.Programa"

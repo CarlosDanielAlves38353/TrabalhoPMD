@@ -6,6 +6,9 @@ public class Usuario extends Entidade {
     private String senha;
     private Perfil perfil;
     private Colecao colecao;
+    protected int moedas;
+
+    private static final long serialVersionUID = 5917858977802395297L;
 
     public Usuario(int id) {
         super(id);
@@ -18,6 +21,7 @@ public class Usuario extends Entidade {
         this.email = email;
         this.senha = senha;
         this.perfil = Perfil.USUARIO;
+        this.moedas = 0;
     }
 
     public Usuario(int id, String nome, String email, String senha, Perfil perfil) {
@@ -26,10 +30,31 @@ public class Usuario extends Entidade {
         this.email = email;
         this.senha = senha;
         this.perfil = perfil;
+        this.moedas = 0;
+    }
+
+    public int getMoedas() {
+        return moedas;
     }
 
     public String getNome() {
         return nome;
+    }
+
+    public void adicionarMoedas(int quantidade) {
+        if (quantidade > 0) {
+            moedas += quantidade;
+        }
+    }
+
+    public boolean gastarMoedas(int quantidade) {
+
+        if (quantidade <= 0 || moedas < quantidade) {
+            return false;
+        }
+
+        moedas -= quantidade;
+        return true;
     }
 
     public void setNome(String nome) {

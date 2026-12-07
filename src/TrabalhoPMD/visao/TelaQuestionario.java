@@ -276,7 +276,7 @@ public class TelaQuestionario extends JFrame {
 
         LeitorDados leitor = new LeitorDados();
 
-        Path caminho = Path.of("src/TrabalhoPMD/dados","dados_Questionario.txt").toAbsolutePath();
+        Path caminho = Path.of("dados_Questionario.txt").toAbsolutePath();
 
         System.out.println("==============================");
         System.out.println("DIAGNÓSTICO QUESTIONÁRIO");
@@ -512,10 +512,10 @@ public class TelaQuestionario extends JFrame {
         lblFeedback.setForeground(DOURADO);
 
         lblFeedback.setText(
-                "<html>Acertos: " + acertos
+                "Acertos: " + acertos
                 + " de " + perguntas.size()
-                + "<br>Moedas conquistadas: +"
-                + moedasGanhos + "</html>"
+                + " | Moedas conquistadas: +"
+                + moedasGanhos
         );
 
         btnAcao.setText("FINALIZAR");

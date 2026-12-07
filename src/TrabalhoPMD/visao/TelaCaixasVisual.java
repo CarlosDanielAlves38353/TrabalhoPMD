@@ -181,18 +181,20 @@ public class TelaCaixasVisual extends javax.swing.JFrame {
             return;
         }
 
-        StringBuilder texto = new StringBuilder("<html><center>");
+        StringBuilder texto = new StringBuilder();
 
         for (java.util.Map.Entry<String, Double> entrada
                 : caixa.getProbabilidades().entrySet()) {
 
-            texto.append(escaparHtml(entrada.getKey()))
+            if (texto.length() > 0) {
+                texto.append("   |   ");
+            }
+
+            texto.append(entrada.getKey())
                     .append(": ")
-                    .append(formatarPercentual(entrada.getValue()))
-                    .append(" &nbsp;&nbsp;&nbsp; ");
+                    .append(formatarPercentual(entrada.getValue()));
         }
 
-        texto.append("</center></html>");
         probabilidadesLabel.setText(texto.toString());
 
         int quantidade = servico.listarSkins(caixa).size();
@@ -273,7 +275,7 @@ public class TelaCaixasVisual extends javax.swing.JFrame {
 
             resultadoLabel.setText("A roleta está girando...");
             detalheResultadoLabel.setText(
-                    "Boa sorte, " + escaparHtml(usuario.getNome()) + "!");
+                    "Boa sorte, " + usuario.getNome() + "!");
             imagemPremioLabel.setIcon(null);
             imagemPremioLabel.setText("AGUARDANDO RESULTADO");
 
@@ -337,16 +339,27 @@ public class TelaCaixasVisual extends javax.swing.JFrame {
 
     private void exibirSkinNoCartao(JLabel cartao, Skin skin) {
 
-        String nome = escaparHtml(skin.getNome());
-        String raridade = escaparHtml(skin.getRaridade());
+        String nome = skin.getNome() == null ? "" : skin.getNome();
+        String raridade = skin.getRaridade() == null ? "" : skin.getRaridade();
 
-        cartao.setText(
-                "<html><center>"
-                + nome
-                + "<br><br><font size='-1'>"
-                + raridade
-                + "</font></center></html>"
-        );
+        // Exibe nome e raridade em uma única linha, sem utilizar HTML.
+        String texto = nome + " - " + raridade;
+
+        // Diminui a fonte quando o texto for maior que o cartão.
+        Font fonteOriginal = new Font("Arial", Font.BOLD, 13);
+        int tamanhoFonte = fonteOriginal.getSize();
+        int larguraDisponivel = Math.max(100, cartao.getWidth() - 30);
+        Font fonteAtual = fonteOriginal;
+
+        while (tamanhoFonte > 8
+                && cartao.getFontMetrics(fonteAtual).stringWidth(texto) > larguraDisponivel) {
+            tamanhoFonte--;
+            fonteAtual = fonteOriginal.deriveFont((float) tamanhoFonte);
+        }
+
+        cartao.setFont(fonteAtual);
+        cartao.setText(texto);
+        cartao.setToolTipText("Skin: " + nome + " | Raridade: " + raridade);
     }
 
     private void finalizarAbertura() {
@@ -458,19 +471,6 @@ public class TelaCaixasVisual extends javax.swing.JFrame {
             }
 
         }.execute();
-    }
-
-    private String escaparHtml(String texto) {
-
-        if (texto == null) {
-            return "";
-        }
-
-        return texto
-                .replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;");
     }
 
     private void seletorCaixaComboBoxActionPerformed(

@@ -20,11 +20,16 @@ public class EntidadeDAO<E extends Entidade> {
     private final String arquivo;
 
     public EntidadeDAO(Class<E> tipo) {
-
         this.tipo = tipo;
         this.arquivo = "dados_" + tipo.getSimpleName() + ".txt";
         this.entidades = new HashSet<>();
     }
+
+    public EntidadeDAO(Class<E> tipo, String arquivo) {
+    this.tipo = tipo;
+    this.arquivo = arquivo;
+    this.entidades = new HashSet<>();
+}
 
     // Procura uma entidade pelo ID sem lançar exceção
     private E encontrarPorId(int id) {

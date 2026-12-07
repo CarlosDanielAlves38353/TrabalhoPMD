@@ -24,6 +24,8 @@ public class BancoDados {
         registrar(Skin.class);
         registrar(Avaliacao.class);
         registrar(Colecao.class);
+
+        recuperarTodos();
     }
 
     // Retorna a única instância de BancoDados

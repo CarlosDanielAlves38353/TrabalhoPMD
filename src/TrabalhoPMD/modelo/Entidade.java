@@ -6,6 +6,8 @@ public abstract class Entidade implements Serializable, Comparable<Entidade> {
 
     private int id;
 
+    private static final long serialVersionUID = 748357598754468277L;
+
     public Entidade(int id) {
         this.id = id;
     }

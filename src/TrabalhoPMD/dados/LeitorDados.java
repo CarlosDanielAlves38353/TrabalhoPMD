@@ -2,12 +2,20 @@ package TrabalhoPMD.dados;
 
 import TrabalhoPMD.modelo.Colecao;
 import TrabalhoPMD.modelo.Entidade;
+import TrabalhoPMD.modelo.Pergunta;
 import TrabalhoPMD.modelo.Skin;
 import TrabalhoPMD.modelo.Usuario;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class LeitorDados {
 //ta certo
@@ -185,5 +193,91 @@ public class LeitorDados {
     public void carregarColecoesPlanilha(String arquivo) {
 
         carregarColecoesTxt(arquivo);
+    }
+
+      public List<Pergunta> carregarPerguntas(Path caminho)
+            throws IOException {
+
+        List<Pergunta> perguntas = new ArrayList<>();
+
+        List<String> linhas = Files.readAllLines(
+                caminho, StandardCharsets.UTF_8
+        );
+
+        int numeroLinha = 0;
+
+        for (String linha : linhas) {
+
+            numeroLinha++;
+
+            if (linha.isBlank()) {
+                continue;
+            }
+
+            String[] dados = linha.split(";");
+
+            if (dados.length != 7) {
+                throw new IOException(
+                    "Formato inválido na linha " + numeroLinha
+                );
+            }
+
+            String enunciado = dados[0].trim();
+
+            Map<Character, String> alternativas =
+                    new LinkedHashMap<>();
+
+            for (int i = 1; i <= 4; i++) {
+
+                String alternativa = dados[i].trim();
+
+                if (alternativa.length() < 3
+                        || alternativa.charAt(1) != '-') {
+                    throw new IOException(
+                        "Alternativa inválida na linha " + numeroLinha
+                    );
+                }
+
+                char letra = Character.toUpperCase(
+                        alternativa.charAt(0)
+                );
+
+                String texto = alternativa.substring(2).trim();
+
+                alternativas.put(letra, texto);
+            }
+
+            char resposta = dados[5].trim()
+                    .toUpperCase().charAt(0);
+
+            int recompensa;
+
+            try {
+                recompensa = Integer.parseInt(dados[6].trim());
+            } catch (NumberFormatException e) {
+                throw new IOException(
+                    "Recompensa inválida na linha " + numeroLinha, e
+                );
+            }
+
+            if (!alternativas.containsKey(resposta)
+                    || recompensa < 0) {
+                throw new IOException(
+                    "Resposta ou recompensa inválida na linha "
+                    + numeroLinha
+                );
+            }
+
+            Pergunta pergunta = new Pergunta(
+                    enunciado,
+                    alternativas,
+                    resposta,
+                    recompensa
+            );
+
+            perguntas.add(pergunta);
+        }
+
+        return perguntas;
     }
 }

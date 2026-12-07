@@ -4,12 +4,15 @@ import java.util.Map;
 
 public class Pergunta {
 
-    private final String enunciado;
-    private final Map<Character, String> alternativas;
-    private final char respostaCorreta;
-    private final int recompensa;
+    private String enunciado;
+    private Map<Character, String> alternativas;
+    private char respostaCorreta;
+    private int recompensa;
 
-    public Pergunta(String enunciado,Map<Character, String> alternativas,char respostaCorreta,int recompensa) {
+    public Pergunta(String enunciado,
+                    Map<Character, String> alternativas,
+                    char respostaCorreta,
+                    int recompensa) {
 
         this.enunciado = enunciado;
         this.alternativas = alternativas;

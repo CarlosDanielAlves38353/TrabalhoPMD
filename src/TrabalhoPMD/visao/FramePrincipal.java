@@ -44,12 +44,25 @@ public class FramePrincipal extends javax.swing.JFrame {
         marca.setForeground(new Color(201, 214, 255));
         marca.setAlignmentX(Component.LEFT_ALIGNMENT);
         
-        //Adição de html para design de separação como uma mini pag
-        JLabel tituloMarca = new JLabel("<html>Sua coleção,<br>seu estilo.</html>"); 
+        // Título dividido em duas linhas usando componentes Swing
+        JPanel tituloMarca = new JPanel();
+        tituloMarca.setOpaque(false);
+        tituloMarca.setLayout(new BoxLayout(tituloMarca, BoxLayout.Y_AXIS));
 
-        tituloMarca.setFont(new Font("SansSerif", Font.BOLD, 39));
+        JLabel linhaTitulo1 = new JLabel("Sua coleção,");
+        JLabel linhaTitulo2 = new JLabel("seu estilo.");
 
-        tituloMarca.setForeground(Color.WHITE);
+        linhaTitulo1.setFont(new Font("SansSerif", Font.BOLD, 39));
+        linhaTitulo2.setFont(new Font("SansSerif", Font.BOLD, 39));
+
+        linhaTitulo1.setForeground(Color.WHITE);
+        linhaTitulo2.setForeground(Color.WHITE);
+
+        linhaTitulo1.setAlignmentX(Component.LEFT_ALIGNMENT);
+        linhaTitulo2.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        tituloMarca.add(linhaTitulo1);
+        tituloMarca.add(linhaTitulo2);
         tituloMarca.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JPanel detalhe = new JPanel();
@@ -58,20 +71,21 @@ public class FramePrincipal extends javax.swing.JFrame {
         detalhe.setPreferredSize(new Dimension(65, 5));
         detalhe.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel descricaoMarca = new JLabel(
-                "<html>Organize suas skins, acompanhe sua coleção e descubra tudo o que faz parte do seu estilo.</html>"
-                             
+        JTextArea descricaoMarca = new JTextArea(
+                "Organize suas skins, acompanhe sua coleção e descubra tudo o que faz parte do seu estilo."
         );
 
-
         descricaoMarca.setFont(new Font("SansSerif", Font.PLAIN, 15));
-
         descricaoMarca.setForeground(new Color(225, 225, 245));
-
+        descricaoMarca.setOpaque(false);
+        descricaoMarca.setEditable(false);
+        descricaoMarca.setFocusable(false);
+        descricaoMarca.setLineWrap(true);
+        descricaoMarca.setWrapStyleWord(true);
+        descricaoMarca.setBorder(null);
         descricaoMarca.setAlignmentX(Component.LEFT_ALIGNMENT);
-
         descricaoMarca.setPreferredSize(new Dimension(290, 80));
-        descricaoMarca.setMaximumSize(new Dimension(290, 80));;
+        descricaoMarca.setMaximumSize(new Dimension(290, 80));
 
         JLabel rodapeMarca = new JLabel("ORGANIZE  •  EXPLORE  •  COLECIONE");
 
@@ -124,17 +138,29 @@ public class FramePrincipal extends javax.swing.JFrame {
         titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         // Subtítulo
-        JLabel subtitulo = new JLabel(
-                "<html><div style='text-align:center;width:300px;'>"
-                + "Entre na sua conta ou crie um cadastro "
-                + "para começar a<br> organizar sua coleção."
-                + "</div></html>"
+        // Subtítulo dividido em duas linhas usando componentes Swing
+        JPanel subtitulo = new JPanel();
+        subtitulo.setOpaque(false);
+        subtitulo.setLayout(new BoxLayout(subtitulo, BoxLayout.Y_AXIS));
+
+        JLabel linhaSubtitulo1 = new JLabel(
+                "Entre na sua conta ou crie um cadastro"
+        );
+        JLabel linhaSubtitulo2 = new JLabel(
+                "para começar a organizar sua coleção."
         );
 
-        subtitulo.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        linhaSubtitulo1.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        linhaSubtitulo2.setFont(new Font("SansSerif", Font.PLAIN, 13));
 
-        subtitulo.setForeground(new Color(120, 120, 140));
+        linhaSubtitulo1.setForeground(new Color(120, 120, 140));
+        linhaSubtitulo2.setForeground(new Color(120, 120, 140));
 
+        linhaSubtitulo1.setAlignmentX(Component.CENTER_ALIGNMENT);
+        linhaSubtitulo2.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        subtitulo.add(linhaSubtitulo1);
+        subtitulo.add(linhaSubtitulo2);
         subtitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         // Botões

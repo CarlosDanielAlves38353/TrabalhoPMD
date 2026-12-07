@@ -12,8 +12,9 @@ public class FrameVisualizarPorID extends javax.swing.JFrame {
   
     public FrameVisualizarPorID() {
         initComponents();
-              jPanel1.setBackground(new Color(201, 214, 255));
-           Labeltitulo();
+        jPanel1.setBackground(new Color(201, 214, 255));
+        Labeltitulo();
+        buscarUsuarioPorID();
     }
 
    private void Labeltitulo(){
@@ -108,7 +109,36 @@ public class FrameVisualizarPorID extends javax.swing.JFrame {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new FrameVisualizarPorID().setVisible(true));
     }
+    
+    private void buscarUsuarioPorID() {
+    String input = javax.swing.JOptionPane.showInputDialog(this, "Digite o ID do usuário que deseja visualizar:");
+    
+    if (input != null && !input.trim().isEmpty()){
+        try{
+            int id = Integer.parseInt(input);
 
+            TrabalhoPMD.dados.EntidadeDAO<TrabalhoPMD.modelo.Usuario> daoUsuario = TrabalhoPMD.dados.BancoDados.getInstancia().getDAO(TrabalhoPMD.modelo.Usuario.class);
+            TrabalhoPMD.modelo.Usuario u = daoUsuario.buscar(id);
+
+            if (u != null) {
+                String mensagem = "ID: " + u.getId() + "\n"
+                                + "Nome: " + u.getNome() + "\n"
+                                + "E-mail: " + u.getEmail() + "\n"
+                                + "Perfil: " + u.getPerfil();
+                                
+                javax.swing.JOptionPane.showMessageDialog(this, mensagem, "Usuário Encontrado", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            }else {
+                javax.swing.JOptionPane.showMessageDialog(this, "Usuário não encontrado.", "Erro", javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
+            
+        }catch(NumberFormatException e){
+            javax.swing.JOptionPane.showMessageDialog(this, "Digite um número válido para o ID.");
+        } catch (Exception e){
+            javax.swing.JOptionPane.showMessageDialog(this, "Erro ao buscar: " + e.getMessage());
+        }
+    }
+}
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel TituloCadastro;
     private javax.swing.JList<String> jList1;

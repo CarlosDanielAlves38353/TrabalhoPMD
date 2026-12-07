@@ -65,6 +65,10 @@
                           <EmptySpace min="-2" pref="323" max="-2" attributes="0"/>
                           <Component id="TituloAdm" min="-2" pref="224" max="-2" attributes="0"/>
                       </Group>
+                      <Group type="102" alignment="0" attributes="0">
+                          <EmptySpace max="-2" attributes="0"/>
+                          <Component id="btnVoltar" min="-2" pref="200" max="-2" attributes="0"/>
+                      </Group>
                   </Group>
                   <EmptySpace pref="150" max="32767" attributes="0"/>
               </Group>
@@ -98,7 +102,9 @@
                       <Component id="Butavali" alignment="3" min="-2" pref="58" max="-2" attributes="0"/>
                       <Component id="Butcriaradm" alignment="3" min="-2" pref="58" max="-2" attributes="0"/>
                   </Group>
-                  <EmptySpace pref="134" max="32767" attributes="0"/>
+                  <EmptySpace min="-2" pref="39" max="-2" attributes="0"/>
+                  <Component id="btnVoltar" min="-2" pref="70" max="-2" attributes="0"/>
+                  <EmptySpace pref="29" max="32767" attributes="0"/>
               </Group>
               <Group type="103" rootIndex="1" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
@@ -120,12 +126,12 @@
       <SubComponents>
         <Component class="javax.swing.JLabel" name="TituloAdm">
           <Properties>
-            <Property name="text" type="java.lang.String" value="jLabel1"/>
+            <Property name="text" type="java.lang.String" value="Ola, "/>
           </Properties>
         </Component>
         <Component class="javax.swing.JButton" name="Butexplo">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Explorar Skin"/>
+            <Property name="text" type="java.lang.String" value="Explorar Skins"/>
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ButexploActionPerformed"/>
@@ -133,13 +139,19 @@
         </Component>
         <Component class="javax.swing.JButton" name="Butavali">
           <Properties>
-            <Property name="text" type="java.lang.String" value="jButton1"/>
+            <Property name="text" type="java.lang.String" value="Gerenciar Avalia&#xe7;oes"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ButavaliActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="Butcol">
           <Properties>
-            <Property name="text" type="java.lang.String" value="jButton1"/>
+            <Property name="text" type="java.lang.String" value="Gerenciar Cole&#xe7;&#xf5;es"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ButcolActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="ButUsuario">
           <Properties>
@@ -151,7 +163,7 @@
         </Component>
         <Component class="javax.swing.JButton" name="Butskin">
           <Properties>
-            <Property name="text" type="java.lang.String" value="jButton1"/>
+            <Property name="text" type="java.lang.String" value="Gerenciar Skins"/>
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ButskinActionPerformed"/>
@@ -159,10 +171,18 @@
         </Component>
         <Component class="javax.swing.JButton" name="Butcriaradm">
           <Properties>
-            <Property name="text" type="java.lang.String" value="jButton1"/>
+            <Property name="text" type="java.lang.String" value="Criar Administrador"/>
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ButcriaradmActionPerformed"/>
+          </Events>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnVoltar">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Voltar"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnVoltarActionPerformed"/>
           </Events>
         </Component>
       </SubComponents>

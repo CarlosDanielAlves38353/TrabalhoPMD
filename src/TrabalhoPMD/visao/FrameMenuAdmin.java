@@ -33,6 +33,7 @@ public class FrameMenuAdmin extends javax.swing.JFrame {
         DesingBotCol();
         DesingBotEx();
         DesingBotAdm();
+        DesingBotVoltar();
     }
 
     private void Labeltitulo() {
@@ -100,6 +101,13 @@ public class FrameMenuAdmin extends javax.swing.JFrame {
         Butcriaradm.setBorderPainted(false);
         Butcriaradm.setFocusPainted(false);
     }
+    
+    private void DesingBotVoltar() {
+    btnVoltar.setBackground(Color.white);
+    btnVoltar.setFont(new Font("Arial", Font.BOLD, 16));
+    btnVoltar.setBorderPainted(false);
+    btnVoltar.setFocusPainted(false);
+}
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -114,28 +122,34 @@ public class FrameMenuAdmin extends javax.swing.JFrame {
         ButUsuario = new javax.swing.JButton();
         Butskin = new javax.swing.JButton();
         Butcriaradm = new javax.swing.JButton();
+        btnVoltar = new javax.swing.JButton();
 
         TituloCadastro.setText("jLabel1");
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        TituloAdm.setText("jLabel1");
+        TituloAdm.setText("Ola, ");
 
-        Butexplo.setText("Explorar Skin");
+        Butexplo.setText("Explorar Skins");
         Butexplo.addActionListener(this::ButexploActionPerformed);
 
-        Butavali.setText("jButton1");
+        Butavali.setText("Gerenciar Avaliaçoes");
+        Butavali.addActionListener(this::ButavaliActionPerformed);
 
-        Butcol.setText("jButton1");
+        Butcol.setText("Gerenciar Coleções");
+        Butcol.addActionListener(this::ButcolActionPerformed);
 
         ButUsuario.setText("Gerenciar Usuarios");
         ButUsuario.addActionListener(this::ButUsuarioActionPerformed);
 
-        Butskin.setText("jButton1");
+        Butskin.setText("Gerenciar Skins");
         Butskin.addActionListener(this::ButskinActionPerformed);
 
-        Butcriaradm.setText("jButton1");
+        Butcriaradm.setText("Criar Administrador");
         Butcriaradm.addActionListener(this::ButcriaradmActionPerformed);
+
+        btnVoltar.setText("Voltar");
+        btnVoltar.addActionListener(this::btnVoltarActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -156,7 +170,10 @@ public class FrameMenuAdmin extends javax.swing.JFrame {
                         .addComponent(Butcriaradm, javax.swing.GroupLayout.PREFERRED_SIZE, 251, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(323, 323, 323)
-                        .addComponent(TituloAdm, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(TituloAdm, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(150, Short.MAX_VALUE))
             .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(jPanel1Layout.createSequentialGroup()
@@ -182,7 +199,9 @@ public class FrameMenuAdmin extends javax.swing.JFrame {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(Butavali, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(Butcriaradm, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(134, Short.MAX_VALUE))
+                .addGap(39, 39, 39)
+                .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, 70, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(29, Short.MAX_VALUE))
             .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(jPanel1Layout.createSequentialGroup()
                     .addGap(135, 135, 135)
@@ -210,25 +229,73 @@ public class FrameMenuAdmin extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void ButexploActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButexploActionPerformed
-        // TODO add your handling code here:
-        
-        TelaCaixasVisual caixa = new TelaCaixasVisual(usuarioLogado);
-        caixa.setLocationRelativeTo(null);
-        caixa.setVisible(true);
-        
+        new FrameExplorarSkins(usuarioLogado).setVisible(true);
         this.dispose();
+            
     }//GEN-LAST:event_ButexploActionPerformed
 
     private void ButskinActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButskinActionPerformed
-        // TODO add your handling code here:
+        
+        FrameGerenciarSkins telaSkins = new FrameGerenciarSkins(usuarioLogado);
+        telaSkins.setLocationRelativeTo(null);
+        telaSkins.setVisible(true);
+        this.dispose();
+        
+        
     }//GEN-LAST:event_ButskinActionPerformed
 
     private void ButcriaradmActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButcriaradmActionPerformed
-        // TODO add your handling code here:
+        javax.swing.JTextField txtNome = new javax.swing.JTextField();
+        javax.swing.JTextField txtEmail = new javax.swing.JTextField();
+        javax.swing.JPasswordField txtSenha = new javax.swing.JPasswordField();
+
+        javax.swing.JPanel painel = new javax.swing.JPanel(new java.awt.GridLayout(0, 2, 5, 5));
+        painel.add(new javax.swing.JLabel("Nome:"));
+        painel.add(txtNome);
+        painel.add(new javax.swing.JLabel("E-mail:"));
+        painel.add(txtEmail);
+        painel.add(new javax.swing.JLabel("Senha:"));
+        painel.add(txtSenha);
+
+        int opcao = javax.swing.JOptionPane.showConfirmDialog(this, painel, "Novo Administrador", javax.swing.JOptionPane.OK_CANCEL_OPTION);
+
+        if(opcao == javax.swing.JOptionPane.OK_OPTION){
+            try{
+                String nome = txtNome.getText().trim();
+                String email = txtEmail.getText().trim();
+                String senha = new String(txtSenha.getPassword());
+
+                if(nome.isEmpty() || email.isEmpty() || senha.isEmpty()){
+                    javax.swing.JOptionPane.showMessageDialog(this, "Preencha todos os campos!");
+                    
+                    return;
+                }
+
+                TrabalhoPMD.dados.EntidadeDAO<TrabalhoPMD.modelo.Usuario> daoUsuario = TrabalhoPMD.dados.BancoDados.getInstancia().getDAO(TrabalhoPMD.modelo.Usuario.class);
+                
+                int id = 1;
+                for (TrabalhoPMD.modelo.Usuario u : daoUsuario.carregar()) {
+                    if (u.getId() >= id) id = u.getId() + 1;
+                }
+
+                TrabalhoPMD.modelo.Usuario novoAdmin = new TrabalhoPMD.modelo.Usuario(
+                    id, nome, email, senha, TrabalhoPMD.modelo.Perfil.ADMIN
+                );
+
+                daoUsuario.salvar(novoAdmin);
+                daoUsuario.persistir();
+
+                javax.swing.JOptionPane.showMessageDialog(this, "Administrador criado com sucesso!");
+                
+            }catch(Exception e){
+                javax.swing.JOptionPane.showMessageDialog(this, "Erro ao salvar: " + e.getMessage());
+            }
+        }
+        
     }//GEN-LAST:event_ButcriaradmActionPerformed
 
     private void ButUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButUsuarioActionPerformed
-        // TODO add your handling code here:
+        
         FrameGerenciarUsuarios tela = new FrameGerenciarUsuarios(usuarioLogado);
 
         tela.setLocationRelativeTo(null);
@@ -236,6 +303,28 @@ public class FrameMenuAdmin extends javax.swing.JFrame {
 
         this.dispose();
     }//GEN-LAST:event_ButUsuarioActionPerformed
+
+    private void ButcolActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButcolActionPerformed
+        
+        FrameGerenciarColecoes telaColecoes = new FrameGerenciarColecoes(usuarioLogado);
+        telaColecoes.setLocationRelativeTo(null);
+        telaColecoes.setVisible(true);
+        this.dispose();
+        
+        
+    }//GEN-LAST:event_ButcolActionPerformed
+
+    private void ButavaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButavaliActionPerformed
+        FrameGerenciarAvaliacoes tela = new FrameGerenciarAvaliacoes(usuarioLogado);
+        tela.setLocationRelativeTo(null);
+        tela.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_ButavaliActionPerformed
+
+    private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
+        new FramePrincipal().setVisible(true); 
+        this.dispose();
+    }//GEN-LAST:event_btnVoltarActionPerformed
 
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
@@ -268,6 +357,7 @@ public class FrameMenuAdmin extends javax.swing.JFrame {
     private javax.swing.JButton Butskin;
     private javax.swing.JLabel TituloAdm;
     private javax.swing.JLabel TituloCadastro;
+    private javax.swing.JButton btnVoltar;
     private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
 }

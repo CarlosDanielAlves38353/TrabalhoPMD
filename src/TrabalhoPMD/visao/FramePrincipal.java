@@ -59,17 +59,19 @@ public class FramePrincipal extends javax.swing.JFrame {
         detalhe.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel descricaoMarca = new JLabel(
-                "<html><div style='width:260px;'>"
-                + "Organize suas skins, acompanhe sua coleção "
-                + "e descubra tudo o que faz parte do seu estilo."
-                + "</div></html>"
+                "<html>Organize suas skins, acompanhe sua coleção e descubra tudo o que faz parte do seu estilo.</html>"
+                             
         );
+
 
         descricaoMarca.setFont(new Font("SansSerif", Font.PLAIN, 15));
 
         descricaoMarca.setForeground(new Color(225, 225, 245));
 
         descricaoMarca.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        descricaoMarca.setPreferredSize(new Dimension(290, 80));
+        descricaoMarca.setMaximumSize(new Dimension(290, 80));;
 
         JLabel rodapeMarca = new JLabel("ORGANIZE  •  EXPLORE  •  COLECIONE");
 
@@ -125,7 +127,7 @@ public class FramePrincipal extends javax.swing.JFrame {
         JLabel subtitulo = new JLabel(
                 "<html><div style='text-align:center;width:300px;'>"
                 + "Entre na sua conta ou crie um cadastro "
-                + "para começar a organizar sua coleção."
+                + "para começar a<br> organizar sua coleção."
                 + "</div></html>"
         );
 

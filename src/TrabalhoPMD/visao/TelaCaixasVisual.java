@@ -488,11 +488,9 @@ public class TelaCaixasVisual extends javax.swing.JFrame {
     private void fecharButtonActionPerformed(
             java.awt.event.ActionEvent evt) {
 
-        if (temporizador != null && temporizador.isRunning()) {
-            temporizador.stop();
-        }
-
-        dispose();
+    FrameUsuarioMenu frameUsuario = new FrameUsuarioMenu(usuario);
+         frameUsuario.setVisible(true);
+         this.dispose();
     }
 
     

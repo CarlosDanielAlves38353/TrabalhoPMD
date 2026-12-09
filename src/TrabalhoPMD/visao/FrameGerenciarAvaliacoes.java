@@ -1,271 +1,739 @@
-
 package TrabalhoPMD.visao;
 
+import TrabalhoPMD.dados.BancoDados;
+import TrabalhoPMD.dados.EntidadeDAO;
+import TrabalhoPMD.dados.PersistenceException;
+import TrabalhoPMD.modelo.Avaliacao;
+import TrabalhoPMD.modelo.Skin;
+import TrabalhoPMD.modelo.Usuario;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridLayout;
+import java.awt.RenderingHints;
+
+import javax.swing.Box;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.RowFilter;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 
 public class FrameGerenciarAvaliacoes extends javax.swing.JFrame {
-    private final TrabalhoPMD.dados.EntidadeDAO<TrabalhoPMD.modelo.Avaliacao> daoAvaliacao = TrabalhoPMD.dados.BancoDados.getInstancia().getDAO(TrabalhoPMD.modelo.Avaliacao.class);
-    private final TrabalhoPMD.dados.EntidadeDAO<TrabalhoPMD.modelo.Usuario> daoUsuario = TrabalhoPMD.dados.BancoDados.getInstancia().getDAO(TrabalhoPMD.modelo.Usuario.class);
-    private final TrabalhoPMD.dados.EntidadeDAO<TrabalhoPMD.modelo.Skin> daoSkin = TrabalhoPMD.dados.BancoDados.getInstancia().getDAO(TrabalhoPMD.modelo.Skin.class);
-    
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameGerenciarAvaliacoes.class.getName());
 
-    
+    private Usuario usuarioLogado;
+
+    private final EntidadeDAO<Avaliacao> daoAvaliacao
+            = BancoDados.getInstancia().getDAO(Avaliacao.class);
+    private final EntidadeDAO<Usuario> daoUsuario
+            = BancoDados.getInstancia().getDAO(Usuario.class);
+    private final EntidadeDAO<Skin> daoSkin
+            = BancoDados.getInstancia().getDAO(Skin.class);
+
+    private JTable tabelaAvaliacoes;
+    private DefaultTableModel modeloTabela;
+    private TableRowSorter<DefaultTableModel> ordenadorTabela;
+
+    private JTextField campoBusca;
+    private JLabel labelTotal;
+
+    private final Color AZUL = new Color(32, 25, 95);
+    private final Color LAVANDA = new Color(201, 214, 255);
+    private final Color FUNDO = new Color(246, 247, 252);
+    private final Color BRANCO = Color.WHITE;
+
     public FrameGerenciarAvaliacoes() {
         this(null);
     }
 
-    public FrameGerenciarAvaliacoes(TrabalhoPMD.modelo.Usuario usuario) {
-        initComponents();
+    public FrameGerenciarAvaliacoes(Usuario usuarioLogado) {
+
+        this.usuarioLogado = usuarioLogado;
+
+        setTitle("Skin Collection - Gerenciar avaliações");
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setSize(1000, 650);
+        setMinimumSize(new Dimension(850, 550));
         setLocationRelativeTo(null);
+
+        construirInterface();
         carregarAvaliacoes();
     }
 
-   
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    // =====================================
+    // INTERFACE
+    // =====================================
+    private void construirInterface() {
 
-        jScrollPane1 = new javax.swing.JScrollPane();
-        tabelaAvaliacoes = new javax.swing.JTable();
-        jLabel1 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
+        JPanel principal = new JPanel(new BorderLayout(0, 20));
+        principal.setBackground(FUNDO);
+        principal.setBorder(new EmptyBorder(25, 30, 25, 30));
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        // Cabeçalho
+        JPanel cabecalho = new JPanel(new BorderLayout());
+        cabecalho.setOpaque(false);
 
-        tabelaAvaliacoes.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
-            },
-            new String [] {
-                "ID", "Usuario", "Skin", "Nota", "Comentario"
+        JPanel textos = new JPanel();
+        textos.setOpaque(false);
+        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
+
+        JLabel titulo = new JLabel("Gerenciar avaliações");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 27));
+        titulo.setForeground(AZUL);
+
+        JLabel subtitulo = new JLabel("Consulte, cadastre e gerencie as avaliações das skins.");
+        subtitulo.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        subtitulo.setForeground(new Color(110, 110, 125));
+
+        textos.add(titulo);
+        textos.add(Box.createVerticalStrut(6));
+        textos.add(subtitulo);
+
+        JButton botaoVoltar = criarBotao("Voltar", AZUL);
+        botaoVoltar.addActionListener(e -> voltarAoMenu());
+
+        cabecalho.add(textos, BorderLayout.CENTER);
+        cabecalho.add(botaoVoltar, BorderLayout.EAST);
+
+        // Barra de busca
+        JPanel barraBusca = new JPanel(new BorderLayout(10, 0));
+        barraBusca.setOpaque(false);
+
+        JPanel buscaEsquerda = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        buscaEsquerda.setOpaque(false);
+
+        JLabel labelBusca = new JLabel("ID da avaliação:");
+        labelBusca.setFont(new Font("SansSerif", Font.BOLD, 13));
+        labelBusca.setForeground(AZUL);
+
+        campoBusca = new JTextField(13);
+        campoBusca.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        campoBusca.setPreferredSize(new Dimension(160, 36));
+        campoBusca.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(220, 222, 235)),
+                new EmptyBorder(5, 10, 5, 10)));
+
+        JButton botaoBuscar = criarBotao("Buscar", AZUL);
+        JButton botaoLimpar = criarBotao("Limpar", new Color(115, 120, 140));
+
+        botaoBuscar.addActionListener(e -> buscarAvaliacao());
+        botaoLimpar.addActionListener(e -> limparBusca());
+        campoBusca.addActionListener(e -> buscarAvaliacao());
+
+        buscaEsquerda.add(labelBusca);
+        buscaEsquerda.add(campoBusca);
+        buscaEsquerda.add(botaoBuscar);
+        buscaEsquerda.add(botaoLimpar);
+
+        JButton botaoNova = criarBotao(" + Nova avaliação", AZUL);
+        botaoNova.addActionListener(e -> novaAvaliacao());
+
+        barraBusca.add(buscaEsquerda, BorderLayout.WEST);
+        barraBusca.add(botaoNova, BorderLayout.EAST);
+
+        // Título da tabela
+        JPanel topoTabela = new JPanel(new BorderLayout());
+        topoTabela.setOpaque(false);
+
+        JLabel tituloTabela = new JLabel("Avaliações cadastradas");
+        tituloTabela.setFont(new Font("SansSerif", Font.BOLD, 16));
+        tituloTabela.setForeground(AZUL);
+
+        labelTotal = new JLabel("0 avaliações");
+        labelTotal.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        labelTotal.setForeground(new Color(115, 115, 130));
+
+        topoTabela.add(tituloTabela, BorderLayout.WEST);
+        topoTabela.add(labelTotal, BorderLayout.EAST);
+
+        // Tabela
+        modeloTabela = new DefaultTableModel(
+                new Object[]{"ID", "Usuário", "Skin", "Nota", "Comentário"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int linha, int coluna) {
+                return false;
             }
-        ));
-        jScrollPane1.setViewportView(tabelaAvaliacoes);
 
-        jLabel1.setText("        Gerenciar Avaliacoes");
+            @Override
+            public Class<?> getColumnClass(int coluna) {
+                // ID e nota ordenam como número
+                return (coluna == 0 || coluna == 3) ? Integer.class : String.class;
+            }
+        };
 
-        jButton1.setText("Novo");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
+        tabelaAvaliacoes = new JTable(modeloTabela);
+        tabelaAvaliacoes.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        tabelaAvaliacoes.setRowHeight(44);
+        tabelaAvaliacoes.setBackground(BRANCO);
+        tabelaAvaliacoes.setForeground(new Color(55, 57, 75));
+        tabelaAvaliacoes.setSelectionBackground(new Color(230, 234, 255));
+        tabelaAvaliacoes.setSelectionForeground(AZUL);
+        tabelaAvaliacoes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabelaAvaliacoes.setFillsViewportHeight(true);
+        tabelaAvaliacoes.setShowGrid(false);
+        tabelaAvaliacoes.setIntercellSpacing(new Dimension(0, 1));
 
-        jButton2.setText("Editar");
-        jButton2.addActionListener(this::jButton2ActionPerformed);
+        tabelaAvaliacoes.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
+        tabelaAvaliacoes.getTableHeader().setBackground(AZUL);
+        tabelaAvaliacoes.getTableHeader().setForeground(BRANCO);
+        tabelaAvaliacoes.getTableHeader().setPreferredSize(new Dimension(0, 38));
 
-        jButton3.setText("Excluir");
-        jButton3.addActionListener(this::jButton3ActionPerformed);
+        // Ordenação por qualquer coluna (clique no cabeçalho)
+        ordenadorTabela = new TableRowSorter<>(modeloTabela);
+        tabelaAvaliacoes.setRowSorter(ordenadorTabela);
 
-        jButton4.setText("Voltar");
-        jButton4.addActionListener(this::jButton4ActionPerformed);
+        DefaultTableCellRenderer renderizador = new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable tabela, Object valor, boolean selecionado,
+                    boolean foco, int linha, int coluna) {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(303, 303, 303)
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 218, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 731, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, 121, Short.MAX_VALUE))))
-                .addContainerGap())
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 392, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(18, 18, 18)
-                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 63, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 63, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 63, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(18, 18, 18)
-                .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(25, Short.MAX_VALUE))
-        );
+                super.getTableCellRendererComponent(
+                        tabela, valor, selecionado, foco, linha, coluna);
 
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        javax.swing.JComboBox<TrabalhoPMD.modelo.Usuario> comboUsuario = new javax.swing.JComboBox<>();
-        javax.swing.JComboBox<TrabalhoPMD.modelo.Skin> comboSearch = new javax.swing.JComboBox<>();
-        javax.swing.JTextField txtNota = new javax.swing.JTextField();
-        javax.swing.JTextField txtComentario = new javax.swing.JTextField();
-
-        try{
-            for (TrabalhoPMD.modelo.Usuario u : daoUsuario.carregar()) comboUsuario.addItem(u);
-            for (TrabalhoPMD.modelo.Skin s : daoSkin.carregar()) comboSearch.addItem(s);
-        }catch(TrabalhoPMD.dados.PersistenceException e){
-        
-        }
-
-        javax.swing.JPanel painel = new javax.swing.JPanel(new java.awt.GridLayout(0, 2, 5, 5));
-        painel.add(new javax.swing.JLabel("Usuário:")); painel.add(comboUsuario);
-        painel.add(new javax.swing.JLabel("Skin:")); painel.add(comboSearch);
-        painel.add(new javax.swing.JLabel("Nota (0-10):")); painel.add(txtNota);
-        painel.add(new javax.swing.JLabel("Comentário:")); painel.add(txtComentario);
-
-        int opcao = javax.swing.JOptionPane.showConfirmDialog(this, painel, "Nova Avaliação", javax.swing.JOptionPane.OK_CANCEL_OPTION);
-        if(opcao == javax.swing.JOptionPane.OK_OPTION){
-            try{
-                TrabalhoPMD.modelo.Usuario u = (TrabalhoPMD.modelo.Usuario) comboUsuario.getSelectedItem();
-                TrabalhoPMD.modelo.Skin s = (TrabalhoPMD.modelo.Skin) comboSearch.getSelectedItem();
-                int nota = Integer.parseInt(txtNota.getText());
-                
-                int id = 1;
-                for (TrabalhoPMD.modelo.Avaliacao a : daoAvaliacao.carregar()){
-                    if (a.getId() >= id){
-                        id = a.getId() + 1;
-                    }
+                if (!selecionado) {
+                    setBackground(linha % 2 == 0 ? BRANCO : new Color(248, 249, 255));
+                    setForeground(new Color(55, 57, 75));
                 }
 
-                TrabalhoPMD.modelo.Avaliacao nova = new TrabalhoPMD.modelo.Avaliacao(id, u, s, nota, txtComentario.getText());
-                daoAvaliacao.salvar(nova);
-                daoAvaliacao.persistir();
-                carregarAvaliacoes();
-                javax.swing.JOptionPane.showMessageDialog(this, "Avaliação cadastrada!");
-            }catch(Exception e){
-                javax.swing.JOptionPane.showMessageDialog(this, "Erro: " + e.getMessage());
+                setBorder(new EmptyBorder(0, 12, 0, 12));
+
+                return this;
             }
-        }
-    }//GEN-LAST:event_jButton1ActionPerformed
+        };
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        int linha = tabelaAvaliacoes.getSelectedRow();
-        if(linha == -1){
-            javax.swing.JOptionPane.showMessageDialog(this, "Selecione uma avaliação.");
-            
-            return;
+        for (int i = 0; i < tabelaAvaliacoes.getColumnCount(); i++) {
+            tabelaAvaliacoes.getColumnModel().getColumn(i).setCellRenderer(renderizador);
         }
 
-        int id = (int) tabelaAvaliacoes.getModel().getValueAt(tabelaAvaliacoes.convertRowIndexToModel(linha), 0);
+        // Larguras iniciais (o comentário fica com o espaço que sobrar)
+        tabelaAvaliacoes.getColumnModel().getColumn(0).setPreferredWidth(60);
+        tabelaAvaliacoes.getColumnModel().getColumn(1).setPreferredWidth(170);
+        tabelaAvaliacoes.getColumnModel().getColumn(2).setPreferredWidth(220);
+        tabelaAvaliacoes.getColumnModel().getColumn(3).setPreferredWidth(70);
+        tabelaAvaliacoes.getColumnModel().getColumn(4).setPreferredWidth(340);
 
-        try{
-            TrabalhoPMD.modelo.Avaliacao a = daoAvaliacao.buscar(id);
-            javax.swing.JTextField txtNota = new javax.swing.JTextField(String.valueOf(a.getNota()));
-            javax.swing.JTextField txtComentario = new javax.swing.JTextField(a.getComentario());
+        JScrollPane scrollTabela = new JScrollPane(tabelaAvaliacoes);
+        scrollTabela.setBorder(new LineBorder(new Color(230, 230, 240)));
+        scrollTabela.getViewport().setBackground(BRANCO);
 
-            javax.swing.JPanel painel = new javax.swing.JPanel(new java.awt.GridLayout(0, 2, 5, 5));
-            painel.add(new javax.swing.JLabel("Nota:")); painel.add(txtNota);
-            painel.add(new javax.swing.JLabel("Comentário:")); painel.add(txtComentario);
+        // Cartão da tabela
+        JPanel cartaoTabela = new PainelArredondado(BRANCO, new Color(230, 232, 242));
+        cartaoTabela.setLayout(new BorderLayout(0, 15));
+        cartaoTabela.setBorder(new EmptyBorder(22, 22, 22, 22));
+        cartaoTabela.add(topoTabela, BorderLayout.NORTH);
+        cartaoTabela.add(scrollTabela, BorderLayout.CENTER);
 
-            int opcao = javax.swing.JOptionPane.showConfirmDialog(this, painel, "Editar Avaliação", javax.swing.JOptionPane.OK_CANCEL_OPTION);
-            if(opcao == javax.swing.JOptionPane.OK_OPTION){
-                a.setNota(Integer.parseInt(txtNota.getText()));
-                a.setComentario(txtComentario.getText());
-                daoAvaliacao.atualizar(a);
-                daoAvaliacao.persistir();
-                carregarAvaliacoes();
-            }
-        }catch(Exception e){
-            javax.swing.JOptionPane.showMessageDialog(this, "Erro: " + e.getMessage());
-        }
-        
-    }//GEN-LAST:event_jButton2ActionPerformed
+        // Botões inferiores
+        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        rodape.setOpaque(false);
 
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        int linha = tabelaAvaliacoes.getSelectedRow();
-        if (linha == -1){
-            javax.swing.JOptionPane.showMessageDialog(this, "Selecione uma avaliação.");
-            
-            return;
-        }
+        JButton botaoEditar = criarBotao("Editar selecionada", AZUL);
+        JButton botaoExcluir = criarBotao("Excluir selecionada", new Color(160, 55, 70));
+        JButton botaoAtualizar = criarBotao("Atualizar tabela", new Color(115, 120, 140));
 
-        int id = (int) tabelaAvaliacoes.getModel().getValueAt(tabelaAvaliacoes.convertRowIndexToModel(linha), 0);
-        
-        if(javax.swing.JOptionPane.showConfirmDialog(this, "Excluir esta avaliação?", "Confirmar", javax.swing.JOptionPane.YES_NO_OPTION) == javax.swing.JOptionPane.YES_OPTION) {
-            try{
-                daoAvaliacao.apagar(id);
-                daoAvaliacao.persistir();
-                carregarAvaliacoes();
-            }catch(TrabalhoPMD.dados.PersistenceException e){
-                javax.swing.JOptionPane.showMessageDialog(this, "Erro: " + e.getMessage());
-            }
-        }
-    }//GEN-LAST:event_jButton3ActionPerformed
+        botaoEditar.addActionListener(e -> editarAvaliacao());
+        botaoExcluir.addActionListener(e -> excluirAvaliacao());
+        botaoAtualizar.addActionListener(e -> {
+            limparBusca();
+            carregarAvaliacoes();
+        });
 
-    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-        new FrameMenuAdmin(null).setVisible(true); 
-        this.dispose();
-    }//GEN-LAST:event_jButton4ActionPerformed
+        rodape.add(botaoEditar);
+        rodape.add(botaoExcluir);
+        rodape.add(botaoAtualizar);
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
+        // Organização final
+        JPanel topo = new JPanel(new BorderLayout(0, 18));
+        topo.setOpaque(false);
+        topo.add(cabecalho, BorderLayout.NORTH);
+        topo.add(barraBusca, BorderLayout.SOUTH);
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new FrameGerenciarAvaliacoes().setVisible(true));
+        principal.add(topo, BorderLayout.NORTH);
+        principal.add(cartaoTabela, BorderLayout.CENTER);
+        principal.add(rodape, BorderLayout.SOUTH);
+
+        setContentPane(principal);
     }
-    
-        private void carregarAvaliacoes() {
-        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tabelaAvaliacoes.getModel();
-        model.setRowCount(0);
-        try{
-            TrabalhoPMD.modelo.Avaliacao[] avaliacoes = daoAvaliacao.carregar();
-            for(TrabalhoPMD.modelo.Avaliacao a : avaliacoes){
-                model.addRow(new Object[]{
+
+    private JButton criarBotao(String texto, Color cor) {
+
+        JButton botao = new JButton(texto);
+
+        botao.setFont(new Font("SansSerif", Font.BOLD, 12));
+        botao.setForeground(BRANCO);
+        botao.setBackground(cor);
+        botao.setFocusPainted(false);
+        botao.setBorder(new EmptyBorder(10, 16, 10, 16));
+        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        return botao;
+    }
+
+    // =====================================
+    // OPERAÇÕES
+    // =====================================
+    private void carregarAvaliacoes() {
+
+        modeloTabela.setRowCount(0);
+
+        try {
+
+            Avaliacao[] avaliacoes = daoAvaliacao.carregar();
+
+            for (Avaliacao a : avaliacoes) {
+                modeloTabela.addRow(new Object[]{
                     a.getId(),
                     a.getUsuario() != null ? a.getUsuario().getNome() : "Anônimo",
                     a.getSkin() != null ? a.getSkin().getNome() : "Sem skin",
                     a.getNota(),
-                    a.getComentario()
+                    a.getComentario() == null ? "" : a.getComentario()
                 });
             }
-        }catch(TrabalhoPMD.dados.PersistenceException e){
-            
+
+        } catch (PersistenceException e) {
+            // Conjunto vazio: a tabela simplesmente fica vazia.
+        }
+
+        labelTotal.setText(
+                modeloTabela.getRowCount()
+                + (modeloTabela.getRowCount() == 1 ? " avaliação" : " avaliações")
+        );
+    }
+
+    private void buscarAvaliacao() {
+
+        String texto = campoBusca.getText().trim();
+
+        if (texto.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Digite o ID que deseja buscar.");
+            return;
+        }
+
+        try {
+
+            int id = Integer.parseInt(texto);
+
+            // Busca de verdade no DAO; lança exceção se o ID não existir
+            daoAvaliacao.buscar(id);
+
+            ordenadorTabela.setRowFilter(
+                    RowFilter.numberFilter(RowFilter.ComparisonType.EQUAL, id, 0)
+            );
+
+        } catch (NumberFormatException e) {
+
+            JOptionPane.showMessageDialog(this, "O ID precisa ser um número inteiro.");
+
+        } catch (PersistenceException e) {
+
+            JOptionPane.showMessageDialog(this, "Nenhuma avaliação encontrada com esse ID.");
         }
     }
-    
-    
-    
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable tabelaAvaliacoes;
-    // End of variables declaration//GEN-END:variables
+
+    private void limparBusca() {
+
+        campoBusca.setText("");
+        ordenadorTabela.setRowFilter(null);
+    }
+
+    private void novaAvaliacao() {
+
+        Usuario[] usuarios = listarUsuarios();
+        Skin[] skins = listarSkins();
+
+        if (usuarios.length == 0 || skins.length == 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Para criar uma avaliação é preciso ter pelo menos\n"
+                    + "um usuário e uma skin cadastrados."
+            );
+            return;
+        }
+
+        JComboBox<Usuario> comboUsuario = new JComboBox<>(usuarios);
+        JComboBox<Skin> comboSkin = new JComboBox<>(skins);
+
+        configurarRenderizador(comboUsuario);
+        configurarRenderizador(comboSkin);
+
+        // Já deixa o usuário logado selecionado, se ele existir na lista
+        if (usuarioLogado != null) {
+            comboUsuario.setSelectedItem(usuarioLogado);
+        }
+
+        JTextField campoNota = new JTextField();
+        JTextField campoComentario = new JTextField();
+
+        JPanel formulario = new JPanel(new GridLayout(0, 2, 10, 10));
+
+        formulario.add(new JLabel("Usuário:"));
+        formulario.add(comboUsuario);
+
+        formulario.add(new JLabel("Skin:"));
+        formulario.add(comboSkin);
+
+        formulario.add(new JLabel("Nota (0 a 10):"));
+        formulario.add(campoNota);
+
+        formulario.add(new JLabel("Comentário:"));
+        formulario.add(campoComentario);
+
+        while (true) {
+
+            int resultado = JOptionPane.showConfirmDialog(
+                    this,
+                    formulario,
+                    "Nova avaliação",
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE
+            );
+
+            if (resultado != JOptionPane.OK_OPTION) {
+                return;
+            }
+
+            Integer nota = lerNota(campoNota.getText());
+
+            if (nota == null) {
+                continue; // avisou o problema; reabre o formulário
+            }
+
+            try {
+
+                Avaliacao nova = new Avaliacao(
+                        proximoId(),
+                        (Usuario) comboUsuario.getSelectedItem(),
+                        (Skin) comboSkin.getSelectedItem(),
+                        nota,
+                        campoComentario.getText().trim()
+                );
+
+                daoAvaliacao.salvar(nova);
+
+                carregarAvaliacoes();
+
+                JOptionPane.showMessageDialog(this, "Avaliação cadastrada com sucesso!");
+
+            } catch (PersistenceException e) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Erro ao cadastrar avaliação:\n" + e.getMessage(),
+                        "Erro",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+
+            return;
+        }
+    }
+
+    private void editarAvaliacao() {
+
+        int id = obterIdSelecionado();
+
+        if (id == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione uma avaliação na tabela.");
+            return;
+        }
+
+        try {
+
+            Avaliacao existente = daoAvaliacao.buscar(id);
+
+            JTextField campoNota = new JTextField(String.valueOf(existente.getNota()));
+            JTextField campoComentario = new JTextField(
+                    existente.getComentario() == null ? "" : existente.getComentario());
+
+            JPanel formulario = new JPanel(new GridLayout(0, 2, 10, 10));
+
+            formulario.add(new JLabel("Usuário:"));
+            formulario.add(new JLabel(existente.getUsuario() != null
+                    ? existente.getUsuario().getNome() : "Anônimo"));
+
+            formulario.add(new JLabel("Skin:"));
+            formulario.add(new JLabel(existente.getSkin() != null
+                    ? existente.getSkin().getNome() : "Sem skin"));
+
+            formulario.add(new JLabel("Nota (0 a 10):"));
+            formulario.add(campoNota);
+
+            formulario.add(new JLabel("Comentário:"));
+            formulario.add(campoComentario);
+
+            while (true) {
+
+                int resultado = JOptionPane.showConfirmDialog(
+                        this,
+                        formulario,
+                        "Editar avaliação",
+                        JOptionPane.OK_CANCEL_OPTION,
+                        JOptionPane.PLAIN_MESSAGE
+                );
+
+                if (resultado != JOptionPane.OK_OPTION) {
+                    return;
+                }
+
+                Integer nota = lerNota(campoNota.getText());
+
+                if (nota == null) {
+                    continue; // avisou o problema; reabre o formulário
+                }
+
+                existente.setNota(nota);
+                existente.setComentario(campoComentario.getText().trim());
+
+                daoAvaliacao.atualizar(existente);
+
+                carregarAvaliacoes();
+
+                JOptionPane.showMessageDialog(this, "Avaliação atualizada com sucesso!");
+
+                return;
+            }
+
+        } catch (PersistenceException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Erro ao atualizar avaliação:\n" + e.getMessage(),
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void excluirAvaliacao() {
+
+        int id = obterIdSelecionado();
+
+        if (id == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione uma avaliação na tabela.");
+            return;
+        }
+
+        int confirmacao = JOptionPane.showConfirmDialog(
+                this,
+                "Tem certeza que deseja excluir a avaliação de ID " + id + "?",
+                "Confirmar exclusão",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmacao != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+
+            daoAvaliacao.apagar(id);
+
+            carregarAvaliacoes();
+
+            JOptionPane.showMessageDialog(this, "Avaliação excluída com sucesso!");
+
+        } catch (PersistenceException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Erro ao excluir avaliação:\n" + e.getMessage(),
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    // =====================================
+    // AUXILIARES
+    // =====================================
+    /**
+     * Calcula o próximo ID livre. Se ainda não existe nenhuma avaliação (o DAO
+     * lança exceção quando está vazio), o primeiro ID é 1.
+     */
+    private int proximoId() {
+
+        int maiorId = 0;
+
+        try {
+
+            for (Avaliacao a : daoAvaliacao.carregar()) {
+                if (a.getId() > maiorId) {
+                    maiorId = a.getId();
+                }
+            }
+
+        } catch (PersistenceException e) {
+            // Nenhuma avaliação cadastrada ainda.
+        }
+
+        return maiorId + 1;
+    }
+
+    /**
+     * Converte o texto digitado em nota. Se for inválido, avisa o problema e
+     * devolve null.
+     */
+    private Integer lerNota(String texto) {
+
+        texto = texto.trim();
+
+        if (texto.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Digite a nota.");
+            return null;
+        }
+
+        try {
+
+            int nota = Integer.parseInt(texto);
+
+            if (nota < 0 || nota > 10) {
+                JOptionPane.showMessageDialog(this, "A nota deve estar entre 0 e 10.");
+                return null;
+            }
+
+            return nota;
+
+        } catch (NumberFormatException e) {
+
+            JOptionPane.showMessageDialog(this, "A nota precisa ser um número inteiro.");
+            return null;
+        }
+    }
+
+    private Usuario[] listarUsuarios() {
+
+        try {
+            return daoUsuario.carregar();
+        } catch (PersistenceException e) {
+            return new Usuario[0];
+        }
+    }
+
+    private Skin[] listarSkins() {
+
+        try {
+            return daoSkin.carregar();
+        } catch (PersistenceException e) {
+            return new Skin[0];
+        }
+    }
+
+    /**
+     * Os toString() de Usuario e Skin são caixas de várias linhas; na lista
+     * suspensa mostramos só "ID - Nome".
+     */
+    private void configurarRenderizador(JComboBox<?> combo) {
+
+        combo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(
+                    JList<?> lista, Object valor, int indice,
+                    boolean selecionado, boolean foco) {
+
+                super.getListCellRendererComponent(
+                        lista, valor, indice, selecionado, foco);
+
+                if (valor instanceof Usuario) {
+
+                    Usuario u = (Usuario) valor;
+                    setText(u.getId() + " - " + u.getNome());
+
+                } else if (valor instanceof Skin) {
+
+                    Skin s = (Skin) valor;
+                    setText(s.getId() + " - " + s.getNome()
+                            + (s.getJogo() != null ? " (" + s.getJogo() + ")" : ""));
+                }
+
+                return this;
+            }
+        });
+    }
+
+    private int obterIdSelecionado() {
+
+        int linhaSelecionada = tabelaAvaliacoes.getSelectedRow();
+
+        if (linhaSelecionada == -1) {
+            return -1;
+        }
+
+        int linhaModelo = tabelaAvaliacoes.convertRowIndexToModel(linhaSelecionada);
+
+        return (Integer) modeloTabela.getValueAt(linhaModelo, 0);
+    }
+
+    private void voltarAoMenu() {
+
+        FrameMenuAdmin menu = new FrameMenuAdmin(usuarioLogado);
+
+        menu.setLocationRelativeTo(null);
+        menu.setVisible(true);
+
+        this.dispose();
+    }
+
+    // =====================================
+    // PAINEL ARREDONDADO
+    // =====================================
+    private class PainelArredondado extends JPanel {
+
+        private final Color corFundo;
+        private final Color corBorda;
+
+        public PainelArredondado(Color fundo, Color borda) {
+            this.corFundo = fundo;
+            this.corBorda = borda;
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(corFundo);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+
+            g2.setColor(corBorda);
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+
+            g2.dispose();
+
+            super.paintComponent(g);
+        }
+    }
+
+    public static void main(String args[]) {
+        java.awt.EventQueue.invokeLater(() -> new FrameGerenciarAvaliacoes().setVisible(true));
+    }
 }

@@ -52,7 +52,7 @@ public class TelaQuestionario extends JFrame {
     private final Color TEXTO = new Color(240, 242, 248);
     private final Color SECUNDARIA = new Color(157, 165, 182);
 
-    private final char[] letras = {'A', 'B', 'C', 'D'};
+    private final char[] letras = { 'A', 'B', 'C', 'D' };
 
     // Construtor simples (sem persistência automática)
     public TelaQuestionario(Usuario usuario) {
@@ -60,7 +60,7 @@ public class TelaQuestionario extends JFrame {
     }
 
     // Construtor com ação para salvar o usuário
-    public TelaQuestionario(Usuario usuario,Runnable salvarUsuario) {
+    public TelaQuestionario(Usuario usuario, Runnable salvarUsuario) {
 
         this.usuario = usuario;
         this.salvarUsuario = salvarUsuario;
@@ -88,8 +88,7 @@ public class TelaQuestionario extends JFrame {
 
         JPanel identificacao = new JPanel();
         identificacao.setLayout(
-                new BoxLayout(identificacao, BoxLayout.Y_AXIS)
-        );
+                new BoxLayout(identificacao, BoxLayout.Y_AXIS));
         identificacao.setOpaque(false);
 
         JLabel titulo = new JLabel("SKIN COLLECTION");
@@ -142,8 +141,7 @@ public class TelaQuestionario extends JFrame {
         // CARTÃO DA PERGUNTA
         JPanel cartao = new JPanel();
         cartao.setLayout(
-                new BoxLayout(cartao, BoxLayout.Y_AXIS)
-        );
+                new BoxLayout(cartao, BoxLayout.Y_AXIS));
         cartao.setBackground(CARTAO);
         cartao.setBorder(new EmptyBorder(28, 30, 28, 30));
 
@@ -165,16 +163,14 @@ public class TelaQuestionario extends JFrame {
         txtPergunta.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel instrucao = new JLabel(
-                "Selecione uma das alternativas abaixo:"
-        );
+                "Selecione uma das alternativas abaixo:");
         instrucao.setFont(new Font("Arial", Font.PLAIN, 13));
         instrucao.setForeground(SECUNDARIA);
         instrucao.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         // ALTERNATIVAS
         painelAlternativas = new JPanel(
-                new GridLayout(4, 1, 0, 12)
-        );
+                new GridLayout(4, 1, 0, 12));
         painelAlternativas.setOpaque(false);
 
         grupoAlternativas = new ButtonGroup();
@@ -185,8 +181,7 @@ public class TelaQuestionario extends JFrame {
             alternativas[i] = new JRadioButton();
 
             alternativas[i].setFont(
-                    new Font("Arial", Font.PLAIN, 15)
-            );
+                    new Font("Arial", Font.PLAIN, 15));
 
             alternativas[i].setForeground(TEXTO);
             alternativas[i].setBackground(OPCAO);
@@ -194,12 +189,10 @@ public class TelaQuestionario extends JFrame {
             alternativas[i].setFocusPainted(false);
 
             alternativas[i].setBorder(
-                    new EmptyBorder(13, 15, 13, 15)
-            );
+                    new EmptyBorder(13, 15, 13, 15));
 
             alternativas[i].setCursor(
-                    new Cursor(Cursor.HAND_CURSOR)
-            );
+                    new Cursor(Cursor.HAND_CURSOR));
 
             grupoAlternativas.add(alternativas[i]);
             painelAlternativas.add(alternativas[i]);
@@ -208,17 +201,14 @@ public class TelaQuestionario extends JFrame {
         // RECOMPENSA
         lblFeedback = new JLabel(" ");
         lblFeedback.setFont(
-                new Font("Arial", Font.BOLD, 13)
-        );
+                new Font("Arial", Font.BOLD, 13));
         lblFeedback.setForeground(SECUNDARIA);
         lblFeedback.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel recompensa = new JLabel(
-                "RECOMPENSA:  MOEDAS POR ACERTO"
-        );
+                "RECOMPENSA:  MOEDAS POR ACERTO");
         recompensa.setFont(
-                new Font("Arial", Font.BOLD, 11)
-        );
+                new Font("Arial", Font.BOLD, 11));
         recompensa.setForeground(DOURADO);
         recompensa.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -243,8 +233,7 @@ public class TelaQuestionario extends JFrame {
         rodape.setOpaque(false);
 
         JLabel aviso = new JLabel(
-                "Acerte perguntas e acumule moedas!"
-        );
+                "Acerte perguntas e acumule moedas!");
         aviso.setFont(new Font("Arial", Font.PLAIN, 12));
         aviso.setForeground(SECUNDARIA);
 
@@ -255,8 +244,7 @@ public class TelaQuestionario extends JFrame {
         btnAcao.setFocusPainted(false);
         btnAcao.setBorderPainted(false);
         btnAcao.setCursor(
-                new Cursor(Cursor.HAND_CURSOR)
-        );
+                new Cursor(Cursor.HAND_CURSOR));
         btnAcao.setPreferredSize(new Dimension(190, 48));
 
         btnAcao.addActionListener(e -> executarAcao());
@@ -270,71 +258,65 @@ public class TelaQuestionario extends JFrame {
     }
 
     // Carrega as perguntas do arquivo TXT
-   private void carregarQuestionario() {
+    private void carregarQuestionario() {
 
-    try {
+        try {
 
-        LeitorDados leitor = new LeitorDados();
+            LeitorDados leitor = new LeitorDados();
 
-        Path caminho = Path.of("dados_Questionario.txt").toAbsolutePath();
+            Path caminho = Path.of("dados_Questionario.txt").toAbsolutePath();
 
-        System.out.println("==============================");
-        System.out.println("DIAGNÓSTICO QUESTIONÁRIO");
-        System.out.println("==============================");
+            System.out.println("==============================");
+            System.out.println("DIAGNÓSTICO QUESTIONÁRIO");
+            System.out.println("==============================");
 
-        System.out.println(
-            "Diretório atual: " + System.getProperty("user.dir")
-        );
+            System.out.println(
+                    "Diretório atual: " + System.getProperty("user.dir"));
 
-        System.out.println(
-            "Caminho do arquivo: " + caminho
-        );
+            System.out.println(
+                    "Caminho do arquivo: " + caminho);
 
-        System.out.println(
-            "Arquivo encontrado: " + java.nio.file.Files.exists(caminho)
-        );
+            System.out.println(
+                    "Arquivo encontrado: " + java.nio.file.Files.exists(caminho));
 
-        if (!java.nio.file.Files.isRegularFile(caminho)) {
-            throw new IOException(
-                "Arquivo TXT não encontrado: " + caminho
-            );
+            if (!java.nio.file.Files.isRegularFile(caminho)) {
+                throw new IOException(
+                        "Arquivo TXT não encontrado: " + caminho);
+            }
+
+            List<Pergunta> todas = leitor.carregarPerguntas(caminho);
+
+            System.out.println("Perguntas carregadas: " + todas.size());
+
+            if (todas.isEmpty()) {
+
+                throw new IOException(
+                        "O arquivo existe, mas não possui perguntas válidas.");
+            }
+
+            servico = new ServicoQuestionario(todas);
+
+            perguntas = servico.sortearPerguntas(Math.min(10, todas.size()));
+
+            mostrarPergunta();
+
+            System.out.println("Questionário carregado!");
+
+        } catch (IOException | RuntimeException e) {
+
+            e.printStackTrace();
+
+            txtPergunta.setText(
+                    "Não foi possível carregar o questionário.");
+
+            lblFeedback.setText(e.toString());
+
+            painelAlternativas.setVisible(false);
+            btnAcao.setEnabled(false);
+
+            lblProgresso.setText("ERRO AO CARREGAR");
         }
-
-        List<Pergunta> todas = leitor.carregarPerguntas(caminho);
-
-        System.out.println("Perguntas carregadas: " + todas.size());
-
-        if (todas.isEmpty()) {
-
-            throw new IOException(
-                "O arquivo existe, mas não possui perguntas válidas."
-            );
-        }
-
-        servico = new ServicoQuestionario(todas);
-
-        perguntas = servico.sortearPerguntas(Math.min(10, todas.size()));
-
-        mostrarPergunta();
-
-        System.out.println("Questionário carregado!");
-
-    } catch (IOException | RuntimeException e) {
-
-        e.printStackTrace();
-
-        txtPergunta.setText(
-            "Não foi possível carregar o questionário."
-        );
-
-        lblFeedback.setText(e.toString());
-
-        painelAlternativas.setVisible(false);
-        btnAcao.setEnabled(false);
-
-        lblProgresso.setText("ERRO AO CARREGAR");
     }
-}
 
     // Apresenta a pergunta atual
     private void mostrarPergunta() {
@@ -342,15 +324,13 @@ public class TelaQuestionario extends JFrame {
         Pergunta pergunta = perguntas.get(indiceAtual);
 
         lblNumero.setText(
-                "QUESTÃO " + (indiceAtual + 1)
-        );
+                "QUESTÃO " + (indiceAtual + 1));
 
         txtPergunta.setText(pergunta.getEnunciado());
 
         lblProgresso.setText(
                 "PERGUNTA " + (indiceAtual + 1)
-                + "/" + perguntas.size()
-        );
+                        + "/" + perguntas.size());
 
         barraProgresso.setMaximum(perguntas.size());
         barraProgresso.setValue(indiceAtual);
@@ -371,8 +351,7 @@ public class TelaQuestionario extends JFrame {
         lblFeedback.setText(" ");
 
         lblSaldo.setText(
-                "◈ " + usuario.getMoedas() + " MOEDAS"
-        );
+                "◈ " + usuario.getMoedas() + " MOEDAS");
 
         respondida = false;
 
@@ -381,10 +360,17 @@ public class TelaQuestionario extends JFrame {
     }
 
     // Controla o botão principal
+    // Controla o botão principal
     private void executarAcao() {
 
         if (finalizado) {
-            dispose();
+
+            // Retorna ao menu do usuário logado.
+            FrameUsuarioMenu menu = new FrameUsuarioMenu(usuario);
+            menu.setLocationRelativeTo(null);
+            menu.setVisible(true);
+
+            this.dispose();
             return;
         }
 
@@ -412,8 +398,7 @@ public class TelaQuestionario extends JFrame {
         if (grupoAlternativas.getSelection() == null) {
 
             lblFeedback.setText(
-                    "Selecione uma alternativa primeiro."
-            );
+                    "Selecione uma alternativa primeiro.");
 
             return;
         }
@@ -425,8 +410,7 @@ public class TelaQuestionario extends JFrame {
 
         int recompensa = servico.verificarResposta(
                 pergunta,
-                resposta
-        );
+                resposta);
 
         if (recompensa > 0) {
 
@@ -436,17 +420,14 @@ public class TelaQuestionario extends JFrame {
             usuario.adicionarMoedas(recompensa);
 
             lblFeedback.setForeground(
-                    new Color(91, 205, 143)
-            );
+                    new Color(91, 205, 143));
 
             lblFeedback.setText(
                     "Correto! Você ganhou "
-                    + recompensa + " moedas!"
-            );
+                            + recompensa + " moedas!");
 
             lblSaldo.setText(
-                    "◈ " + usuario.getMoedas() + " MOEDAS"
-            );
+                    "◈ " + usuario.getMoedas() + " MOEDAS");
 
             // Salva o usuário, se uma ação de persistência foi fornecida.
             if (salvarUsuario != null) {
@@ -459,8 +440,7 @@ public class TelaQuestionario extends JFrame {
                     JOptionPane.showMessageDialog(
                             this,
                             "As moedas foram adicionadas em memória, "
-                            + "mas houve um erro ao salvar o usuário."
-                    );
+                                    + "mas houve um erro ao salvar o usuário.");
                 }
             }
 
@@ -469,14 +449,12 @@ public class TelaQuestionario extends JFrame {
             char correta = pergunta.getRespostaCorreta();
 
             lblFeedback.setForeground(
-                    new Color(238, 112, 112)
-            );
+                    new Color(238, 112, 112));
 
             lblFeedback.setText(
                     "Incorreto! Resposta certa: "
-                    + correta + " - "
-                    + pergunta.getAlternativas().get(correta)
-            );
+                            + correta + " - "
+                            + pergunta.getAlternativas().get(correta));
         }
 
         for (JRadioButton opcao : alternativas) {
@@ -502,8 +480,7 @@ public class TelaQuestionario extends JFrame {
         lblNumero.setText("DESAFIO CONCLUÍDO");
 
         txtPergunta.setText(
-                "Parabéns! Você concluiu o questionário."
-        );
+                "Parabéns! Você concluiu o questionário.");
 
         lblProgresso.setText("100% CONCLUÍDO");
 
@@ -513,10 +490,9 @@ public class TelaQuestionario extends JFrame {
 
         lblFeedback.setText(
                 "Acertos: " + acertos
-                + " de " + perguntas.size()
-                + " | Moedas conquistadas: +"
-                + moedasGanhos
-        );
+                        + " de " + perguntas.size()
+                        + " | Moedas conquistadas: +"
+                        + moedasGanhos);
 
         btnAcao.setText("FINALIZAR");
 

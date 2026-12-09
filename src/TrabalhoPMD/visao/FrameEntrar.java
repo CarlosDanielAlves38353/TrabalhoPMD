@@ -1,83 +1,158 @@
 package TrabalhoPMD.visao;
 
-import java.awt.Color;
-import java.awt.Font;
-import java.util.HashSet;
-import java.util.Set;
-
 import TrabalhoPMD.dados.BancoDados;
 import TrabalhoPMD.dados.EntidadeDAO;
 import TrabalhoPMD.dados.PersistenceException;
-import TrabalhoPMD.modelo.Usuario;
 import TrabalhoPMD.modelo.Perfil;
-import TrabalhoPMD.visao.FrameMenuAdmin;
-import TrabalhoPMD.visao.FrameUsuarioMenu;
+import TrabalhoPMD.modelo.Usuario;
 
-import javax.swing.JOptionPane;
 import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagLayout;
+import java.awt.RenderingHints;
 
-public class FrameEntrar extends javax.swing.JFrame {
+import javax.swing.Box;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameEntrar.class.getName());
+public class FrameEntrar extends JFrame {
+
+    private JTextField campoEmail;
+    private JPasswordField campoSenha;
+
+    private final Color AZUL = new Color(32, 25, 95);
+    private final Color LAVANDA = new Color(201, 214, 255);
+    private final Color FUNDO = new Color(246, 247, 252);
+    private final Color BRANCO = Color.WHITE;
 
     public FrameEntrar() {
 
-        initComponents();
-
         setTitle("Skin Collection - Login");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(900, 640);
+        setMinimumSize(new Dimension(700, 580));
         setLocationRelativeTo(null);
 
-        jPanel1.setBackground(new Color(201, 214, 255));
+        construirInterface();
+    }
 
-        Labeltitulo();
-        Labelemail();
-        labelsenha();
+    // =====================================
+    // INTERFACE
+    // =====================================
+    private void construirInterface() {
 
-        // Permite entrar pressionando Enter
+        JLabel titulo = new JLabel("Entrar");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 27));
+        titulo.setForeground(AZUL);
+        titulo.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+
+        JLabel subtitulo = new JLabel("Acesse a sua conta para continuar.");
+        subtitulo.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        subtitulo.setForeground(new Color(110, 110, 125));
+        subtitulo.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+
+        campoEmail = new JTextField();
+        campoSenha = new JPasswordField();
+
+        JButton botaoEntrar = criarBotao("Entrar", AZUL);
+        JButton botaoVoltar = criarBotao("Voltar", new Color(115, 120, 140));
+
+        botaoEntrar.addActionListener(e -> autenticar());
+        botaoVoltar.addActionListener(e -> voltar());
+
+        // Enter no e-mail passa para a senha; Enter na senha entra
+        campoEmail.addActionListener(e -> campoSenha.requestFocusInWindow());
+        campoSenha.addActionListener(e -> autenticar());
         getRootPane().setDefaultButton(botaoEntrar);
 
-        // Personalização dos botões
-        botaoEntrar.setBackground(Color.white);
-        botaoEntrar.setForeground(new Color(32, 25, 95));
-        botaoEntrar.setFont(new Font("Arial", Font.BOLD, 18));
-        botaoEntrar.setBorderPainted(false);
-        botaoEntrar.setFocusPainted(false);
+        // Cartão central
+        JPanel cartao = new PainelArredondado(BRANCO, new Color(230, 232, 242));
+        cartao.setLayout(new BoxLayout(cartao, BoxLayout.Y_AXIS));
+        cartao.setBorder(new EmptyBorder(32, 38, 32, 38));
+        cartao.setPreferredSize(new Dimension(480, 450));
 
-        botaoVoltar.setBackground(Color.white);
-        botaoVoltar.setForeground(new Color(32, 25, 95));
-        botaoVoltar.setFont(new Font("Arial", Font.BOLD, 18));
-        botaoVoltar.setBorderPainted(false);
-        botaoVoltar.setFocusPainted(false);
+        cartao.add(titulo);
+        cartao.add(Box.createVerticalStrut(6));
+        cartao.add(subtitulo);
+        cartao.add(Box.createVerticalStrut(26));
+
+        adicionarCampo(cartao, "E-mail", campoEmail);
+        adicionarCampo(cartao, "Senha", campoSenha);
+
+        cartao.add(Box.createVerticalStrut(8));
+        cartao.add(botaoEntrar);
+        cartao.add(Box.createVerticalStrut(10));
+        cartao.add(botaoVoltar);
+
+        // Centraliza o cartão na janela
+        JPanel fundo = new JPanel(new GridBagLayout());
+        fundo.setBackground(FUNDO);
+        fundo.add(cartao);
+
+        setContentPane(fundo);
     }
 
-    private void Labeltitulo() {
-        TituloEntrar.setFont(new Font("Arial", Font.BOLD, 24));
-        TituloEntrar.setForeground(Color.white);
-        TituloEntrar.setText("Entrar na conta");
+    private void adicionarCampo(JPanel cartao, String rotulo, JComponent campo) {
+
+        JLabel label = new JLabel(rotulo);
+        label.setFont(new Font("SansSerif", Font.BOLD, 13));
+        label.setForeground(AZUL);
+        label.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+
+        campo.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        campo.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+        campo.setPreferredSize(new Dimension(100, 40));
+        campo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        campo.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(220, 222, 235)),
+                new EmptyBorder(5, 10, 5, 10)));
+
+        cartao.add(label);
+        cartao.add(Box.createVerticalStrut(6));
+        cartao.add(campo);
+        cartao.add(Box.createVerticalStrut(16));
     }
 
-    private void Labelemail() {
-        LabelEmail1.setFont(new Font("Arial", Font.BOLD, 24));
-        LabelEmail1.setForeground(Color.white);
-        LabelEmail1.setText("Email:");
+    private JButton criarBotao(String texto, Color cor) {
+
+        JButton botao = new JButton(texto);
+
+        botao.setFont(new Font("SansSerif", Font.BOLD, 13));
+        botao.setForeground(BRANCO);
+        botao.setBackground(cor);
+        botao.setFocusPainted(false);
+        botao.setBorder(new EmptyBorder(10, 16, 10, 16));
+        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        botao.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+        botao.setPreferredSize(new Dimension(100, 44));
+        botao.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+
+        return botao;
     }
 
-    private void labelsenha() {
-        LabelSenha.setFont(new Font("Arial", Font.BOLD, 24));
-        LabelSenha.setForeground(Color.white);
-        LabelSenha.setText("Senha:");
-    }
-
+    // =====================================
+    // OPERAÇÕES
+    // =====================================
     private void autenticar() {
 
-        String email = jTextField1.getText().trim();
+        String email = campoEmail.getText().trim();
+        String senha = new String(campoSenha.getPassword());
 
-        String senha = new String(
-                jPasswordField1.getPassword()
-        );
-
-        // Verifica campos vazios
+        // Campos vazios
         if (email.isEmpty() || senha.isEmpty()) {
 
             JOptionPane.showMessageDialog(
@@ -90,16 +165,13 @@ public class FrameEntrar extends javax.swing.JFrame {
             return;
         }
 
-        BancoDados banco = BancoDados.getInstancia();
-
         EntidadeDAO<Usuario> daoUsuario
-                = banco.getDAO(Usuario.class);
+                = BancoDados.getInstancia().getDAO(Usuario.class);
 
         try {
 
             Usuario[] usuarios;
 
-            // Carrega os usuários cadastrados
             try {
 
                 usuarios = daoUsuario.carregar();
@@ -142,14 +214,14 @@ public class FrameEntrar extends javax.swing.JFrame {
                     JOptionPane.ERROR_MESSAGE
             );
 
-            jPasswordField1.setText("");
+            campoSenha.setText("");
+            campoSenha.requestFocusInWindow();
 
         } catch (PersistenceException e) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Erro ao consultar os dados:\n"
-                    + e.getMessage(),
+                    "Erro ao consultar os dados:\n" + e.getMessage(),
                     "Erro de persistência",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -157,125 +229,18 @@ public class FrameEntrar extends javax.swing.JFrame {
     }
 
     private void abrirMenu(Usuario usuario) {
-        if (usuario.getPerfil() == Perfil.ADMIN) {
-            
-            FrameMenuAdmin tela = new FrameMenuAdmin(usuario);
-            tela.setLocationRelativeTo(null);
-            tela.setVisible(true);
-            
-        } else {
-            
-            FrameUsuarioMenu tela = new FrameUsuarioMenu(usuario);
-            tela.setLocationRelativeTo(null);
-            tela.setVisible(true);
-        }
+
+        JFrame tela = (usuario.getPerfil() == Perfil.ADMIN)
+                ? new FrameMenuAdmin(usuario)
+                : new FrameUsuarioMenu(usuario);
+
+        tela.setLocationRelativeTo(null);
+        tela.setVisible(true);
 
         this.dispose();
     }
 
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-
-        jLabel1 = new javax.swing.JLabel();
-        jPanel1 = new javax.swing.JPanel();
-        TituloEntrar = new javax.swing.JLabel();
-        LabelSenha = new javax.swing.JLabel();
-        LabelEmail1 = new javax.swing.JLabel();
-        jPasswordField1 = new javax.swing.JPasswordField();
-        jTextField1 = new javax.swing.JTextField();
-        botaoVoltar = new javax.swing.JButton();
-        botaoEntrar = new javax.swing.JButton();
-
-        jLabel1.setText("jLabel1");
-
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setPreferredSize(new java.awt.Dimension(816, 596));
-
-        jPanel1.setPreferredSize(new java.awt.Dimension(880, 565));
-
-        TituloEntrar.setText("jLabel1");
-
-        LabelSenha.setText("jLabel2");
-
-        LabelEmail1.setText("jLabel2");
-
-        jTextField1.addActionListener(this::jTextField1ActionPerformed);
-
-        botaoVoltar.setText("Voltar");
-        botaoVoltar.addActionListener(this::botaoVoltarActionPerformed);
-
-        botaoEntrar.setText("Entrar");
-        botaoEntrar.addActionListener(this::botaoEntrarActionPerformed);
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(312, Short.MAX_VALUE)
-                .addComponent(TituloEntrar, javax.swing.GroupLayout.PREFERRED_SIZE, 344, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(230, 230, 230))
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(96, 96, 96)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(LabelEmail1, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)
-                                .addComponent(jTextField1))
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(LabelSenha, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)
-                                .addComponent(jPasswordField1, javax.swing.GroupLayout.PREFERRED_SIZE, 242, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(botaoVoltar))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(289, 289, 289)
-                        .addComponent(botaoEntrar, javax.swing.GroupLayout.PREFERRED_SIZE, 101, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(23, 23, 23)
-                .addComponent(TituloEntrar, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(56, 56, 56)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(LabelEmail1, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(82, 82, 82)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(LabelSenha, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPasswordField1, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 83, Short.MAX_VALUE)
-                .addComponent(botaoEntrar, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(53, 53, 53)
-                .addComponent(botaoVoltar)
-                .addGap(33, 33, 33))
-        );
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 886, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
-
-    private void botaoVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoVoltarActionPerformed
+    private void voltar() {
 
         FramePrincipal tela = new FramePrincipal();
 
@@ -283,44 +248,45 @@ public class FrameEntrar extends javax.swing.JFrame {
         tela.setVisible(true);
 
         this.dispose();
-    }//GEN-LAST:event_botaoVoltarActionPerformed
-
-    private void botaoEntrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoEntrarActionPerformed
-
-        autenticar();
-    }//GEN-LAST:event_botaoEntrarActionPerformed
-
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new FrameEntrar().setVisible(true));
     }
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel LabelEmail1;
-    private javax.swing.JLabel LabelSenha;
-    private javax.swing.JLabel TituloEntrar;
-    private javax.swing.JButton botaoEntrar;
-    private javax.swing.JButton botaoVoltar;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPasswordField jPasswordField1;
-    private javax.swing.JTextField jTextField1;
-    // End of variables declaration//GEN-END:variables
+    // =====================================
+    // PAINEL ARREDONDADO
+    // =====================================
+    private class PainelArredondado extends JPanel {
+
+        private final Color corFundo;
+        private final Color corBorda;
+
+        public PainelArredondado(Color fundo, Color borda) {
+            this.corFundo = fundo;
+            this.corBorda = borda;
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(corFundo);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+
+            g2.setColor(corBorda);
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+
+            g2.dispose();
+
+            super.paintComponent(g);
+        }
+    }
+
+    public static void main(String args[]) {
+        java.awt.EventQueue.invokeLater(() -> new FrameEntrar().setVisible(true));
+    }
 }

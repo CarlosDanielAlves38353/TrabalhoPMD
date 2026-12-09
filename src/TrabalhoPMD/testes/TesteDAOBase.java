@@ -8,13 +8,11 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-
 abstract class TesteDAOBase<E extends Entidade> {
-    
 
     private Path diretorioTemporario;
-    
-    private int numeroArquivo = 0;  
+
+    private int numeroArquivo = 0;
 
     protected abstract Class<E> tipoEntidade();
 
@@ -24,15 +22,13 @@ abstract class TesteDAOBase<E extends Entidade> {
 
     protected abstract String nomeTeste();
 
-    
-        public final void executar() throws Exception {
-        
+    public final void executar() throws Exception {
+
         diretorioTemporario = Files.createTempDirectory("teste-" + nomeTeste() + "-");
 
         try {
-           
+
             System.out.println("\nTestes de " + tipoEntidade().getSimpleName() + "DAO\n");
-           
 
             testarSalvarIdNovo();
             testarSalvarIdDuplicado();
@@ -50,99 +46,136 @@ abstract class TesteDAOBase<E extends Entidade> {
     }
 
     private EntidadeDAO<E> novoDAO(String caso) {
-        
+
         String arquivo = diretorioTemporario.resolve((++numeroArquivo) + "-" + caso + ".txt").toString();
 
         return new EntidadeDAO<>(tipoEntidade(), arquivo);
     }
 
-    
     private void testarSalvarIdNovo() throws Exception {
-        
+
         EntidadeDAO<E> dao = novoDAO("salvar-id-novo");
-        
+
         E entidade = criarEntidade(10, "original");
 
         try {
-            
-            dao.salvar(entidade); 
-        
+
+            dao.salvar(entidade);
+
         } catch (PersistenceException e) {
-            
+
             throw new AssertionError("A operação não deveria lançar exceção: " + e.getMessage(), e);
         }
 
         E encontrada = executarBusca(dao, 10);
-        
+
         verificar(encontrada.getId() == 10, "salvar: ID novo foi inserido");
-        
-        verificar("original".equals(obterValor(encontrada)),"salvar: os dados da entidade inserida foram preservados");
-        
+
+        verificar("original".equals(obterValor(encontrada)), "salvar: os dados da entidade inserida foram preservados");
+
         verificarQuantidade(dao, 1, "salvar: existe exatamente uma entidade");
     }
 
     private void testarSalvarIdDuplicado() throws Exception {
-        
+
         EntidadeDAO<E> dao = novoDAO("salvar-id-duplicado");
-        
+
         dao.salvar(criarEntidade(20, "original"));
 
         try {
-            
+
             dao.salvar(criarEntidade(20, "duplicada"));
-            
-       
+
             throw new AssertionError("[FALHOU] salvar: ID duplicado provoca exceção: nenhuma exceção ocorreu");
-            
+
         } catch (PersistenceException e) {
-            
-            verificar("SALVAR".equals(e.getOperacao()), "salvar: ID duplicado provoca exceção (operação informada pela exceção)");
+
+            verificar("SALVAR".equals(e.getOperacao()),
+                    "salvar: ID duplicado provoca exceção (operação informada pela exceção)");
         }
-        
+
         E encontrada = executarBusca(dao, 20);
-        
-        verificar("original".equals(obterValor(encontrada)),"salvar: a entidade original não foi substituída");
-        
+
+        verificar("original".equals(obterValor(encontrada)), "salvar: a entidade original não foi substituída");
+
         verificarQuantidade(dao, 1, "salvar: a tentativa duplicada não inseriu outra entidade");
     }
 
     private void testarAtualizarIdInexistente() throws Exception {
         EntidadeDAO<E> dao = novoDAO("atualizar-id-inexistente");
 
-        
         String opEsperada = "ATUALIZAR";
         String descricao = "atualizar: ID inexistente provoca exceção";
-        
+
         try {
-            
+
             dao.atualizar(criarEntidade(30, "nao existe"));
-            
+
             throw new AssertionError("[FALHOU] " + descricao + ": nenhuma exceção ocorreu");
-            
+
         } catch (PersistenceException e) {
-            
+
             verificar(opEsperada.equals(e.getOperacao()), descricao + " (operação informada pela exceção)");
-            
+
         }
 
         verificarVazio(dao, "atualizar: nada foi inserido quando o ID não existia");
     }
 
     private void testarAtualizarIdExistente() throws Exception {
-        
+
         EntidadeDAO<E> dao = novoDAO("atualizar-id-existente");
-        
+
         dao.salvar(criarEntidade(40, "antes"));
 
         dao.atualizar(criarEntidade(40, "depois"));
 
         E atualizada = executarBusca(dao, 40);
-        
-        verificar("depois".equals(obterValor(atualizada)),"atualizar: os dados da entidade foram alterados");
+
+        verificar("depois".equals(obterValor(atualizada)), "atualizar: os dados da entidade foram alterados");
         verificarQuantidade(dao, 1, "atualizar: continua existindo apenas uma entidade");
     }
 
-  private void testarApagarIdInexistente() throws Exception {
+    private void testarApagarIdExistente() throws Exception {
+        EntidadeDAO<E> dao = novoDAO("apagar-id-existente");
+        dao.salvar(criarEntidade(60, "remover"));
+
+        E removida = dao.apagar(60);
+
+        verificar(removida != null, "apagar: o método retornou a entidade removida");
+        verificar(removida.getId() == 60, "apagar: o retorno contém o ID esperado");
+        verificar("remover".equals(obterValor(removida)), "apagar: o retorno contém os dados da entidade removida");
+
+        String opEsperada = "BUSCAR";
+        String descricao = "apagar: a entidade não existe mais após a remoção";
+
+        try {
+
+            dao.buscar(60);
+
+        } catch (PersistenceException e) {
+
+            verificar(opEsperada.equals(e.getOperacao()), descricao + " (operação informada pela exceção)");
+
+        }
+        verificarVazio(dao, "apagar: o conjunto ficou vazio");
+    }
+
+    private void testarBuscarIdExistente() throws Exception {
+        EntidadeDAO<E> dao = novoDAO("buscar-id-existente");
+
+        dao.salvar(criarEntidade(80, "encontrada"));
+
+        E encontrada = dao.buscar(80);
+
+        verificar(encontrada != null, "buscar: o método retornou uma entidade");
+
+        verificar(encontrada.getId() == 80, "buscar: o retorno tem o ID esperado");
+
+        verificar("encontrada".equals(obterValor(encontrada)), "buscar: o retorno contém os dados esperados");
+    }
+
+    private void testarApagarIdInexistente() throws Exception {
         EntidadeDAO<E> dao = novoDAO("apagar-id-inexistente");
         dao.salvar(criarEntidade(50, "original"));
 
@@ -165,7 +198,7 @@ abstract class TesteDAOBase<E extends Entidade> {
         verificarQuantidade(dao, 1, "apagar: nada foi removido ao informar ID inexistente");
     }
 
-     private void testarBuscarIdInexistente() throws Exception {
+    private void testarBuscarIdInexistente() throws Exception {
         EntidadeDAO<E> dao = novoDAO("buscar-id-inexistente");
 
         String opEsperada = "BUSCAR";
@@ -185,8 +218,6 @@ abstract class TesteDAOBase<E extends Entidade> {
         verificarVazio(dao, "buscar: a tentativa não alterou o conjunto");
     }
 
-
-
     private E executarBusca(EntidadeDAO<E> dao, int id) {
         try {
             return dao.buscar(id);
@@ -196,23 +227,23 @@ abstract class TesteDAOBase<E extends Entidade> {
     }
 
     private void verificarQuantidade(EntidadeDAO<E> dao, int quantidade, String descricao) {
-        
+
         try {
-            
+
             E[] entidades = dao.carregar();
-            
+
             verificar(entidades.length == quantidade, descricao);
-            
+
         } catch (PersistenceException e) {
-            
+
             if (quantidade == 0 && "CARREGAR TODOS".equals(e.getOperacao())) {
-                
+
                 verificar(true, descricao);
-                
+
             } else {
                 throw new AssertionError("Não foi possível conferir a quantidade de entidades", e);
             }
-            
+
         }
     }
 
@@ -228,23 +259,22 @@ abstract class TesteDAOBase<E extends Entidade> {
     }
 
     private void verificar(boolean condicao, String descricao) {
-        
+
         if (!condicao) {
-            
+
             throw new AssertionError("[FALHOU] " + descricao);
-            
+
         }
-        
+
         System.out.println("[OK] " + descricao);
     }
 
     private void limparArquivosTemporarios() throws IOException {
-        
+
         try (DirectoryStream<Path> arquivos = Files.newDirectoryStream(diretorioTemporario)) {
-            
+
             for (Path arquivo : arquivos) {
-                
-                
+
                 Files.deleteIfExists(arquivo);
             }
         }

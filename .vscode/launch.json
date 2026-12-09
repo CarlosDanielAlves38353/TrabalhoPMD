@@ -3,6 +3,41 @@
     "configurations": [
         {
             "type": "java",
+            "name": "FrameAlterar",
+            "request": "launch",
+            "mainClass": "TrabalhoPMD.visao.FrameAlterar",
+            "projectName": "TrabalhoPMD-TP2_c90ba424"
+        },
+        {
+            "type": "java",
+            "name": "FrameEntrar",
+            "request": "launch",
+            "mainClass": "TrabalhoPMD.visao.FrameEntrar",
+            "projectName": "TrabalhoPMD-TP2_c90ba424"
+        },
+        {
+            "type": "java",
+            "name": "FrameCadastro",
+            "request": "launch",
+            "mainClass": "TrabalhoPMD.visao.FrameCadastro",
+            "projectName": "TrabalhoPMD-TP2_c90ba424"
+        },
+        {
+            "type": "java",
+            "name": "FrameUsuarioMenu",
+            "request": "launch",
+            "mainClass": "TrabalhoPMD.visao.FrameUsuarioMenu",
+            "projectName": "TrabalhoPMD-TP2_c90ba424"
+        },
+        {
+            "type": "java",
+            "name": "FrameGerenciarColecoes",
+            "request": "launch",
+            "mainClass": "TrabalhoPMD.visao.FrameGerenciarColecoes",
+            "projectName": "TrabalhoPMD-TP2_c90ba424"
+        },
+        {
+            "type": "java",
             "name": "VerUsuarios",
             "request": "launch",
             "mainClass": "TrabalhoPMD.VerUsuarios",

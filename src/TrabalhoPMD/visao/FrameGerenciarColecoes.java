@@ -5,6 +5,8 @@ import TrabalhoPMD.dados.EntidadeDAO;
 import TrabalhoPMD.dados.PersistenceException;
 import TrabalhoPMD.modelo.Colecao;
 import TrabalhoPMD.modelo.Usuario;
+import TrabalhoPMD.modelo.ItemColecao;
+import TrabalhoPMD.modelo.Skin;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -17,6 +19,16 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import java.net.URI;
+import java.net.URLConnection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import javax.swing.Box;
 import javax.swing.BorderFactory;
@@ -35,13 +47,18 @@ import javax.swing.border.LineBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import javax.swing.JSplitPane;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 
 public class FrameGerenciarColecoes extends javax.swing.JFrame {
 
     private Usuario usuarioLogado;
 
-    private final EntidadeDAO<Colecao> daoColecao
-            = BancoDados.getInstancia().getDAO(Colecao.class);
+    private final EntidadeDAO<Colecao> daoColecao = BancoDados.getInstancia().getDAO(Colecao.class);
 
     private JTable tabelaColecoes;
     private DefaultTableModel modeloTabela;
@@ -49,6 +66,18 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
 
     private JTextField campoBusca;
     private JLabel labelTotal;
+    private JPanel painelSkins;
+    private JLabel labelTituloSkins;
+
+    // Cache das imagens já baixadas (só é usado na thread da interface)
+    private final Map<String, ImageIcon> cacheImagens = new HashMap<>();
+
+    // Baixa as imagens em segundo plano, sem travar a tela
+    private final ExecutorService carregadorImagens = Executors.newFixedThreadPool(4, r -> {
+        Thread t = new Thread(r);
+        t.setDaemon(true);
+        return t;
+    });
 
     private final Color AZUL = new Color(32, 25, 95);
     private final Color LAVANDA = new Color(201, 214, 255);
@@ -65,8 +94,8 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
 
         setTitle("Skin Collection - Gerenciar coleções");
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        setSize(1000, 650);
-        setMinimumSize(new Dimension(850, 550));
+        setSize(1050, 800);
+        setMinimumSize(new Dimension(900, 680));
         setLocationRelativeTo(null);
 
         construirInterface();
@@ -161,8 +190,7 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
 
         // Tabela
         modeloTabela = new DefaultTableModel(
-                new Object[]{"ID", "Usuário", "Nome da coleção", "Qtd. de itens"}, 0
-        ) {
+                new Object[] { "ID", "Usuário", "Nome da coleção", "Qtd. de itens" }, 0) {
             @Override
             public boolean isCellEditable(int linha, int coluna) {
                 return false;
@@ -195,6 +223,13 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
         // Ordenação por qualquer coluna (clique no cabeçalho)
         ordenadorTabela = new TableRowSorter<>(modeloTabela);
         tabelaColecoes.setRowSorter(ordenadorTabela);
+
+         // Ao selecionar uma coleção, mostra as skins dela
+        tabelaColecoes.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                mostrarSkinsDaColecao();
+            }
+        });
 
         DefaultTableCellRenderer renderizador = new DefaultTableCellRenderer() {
             @Override
@@ -258,6 +293,20 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
 
         principal.add(topo, BorderLayout.NORTH);
         principal.add(cartaoTabela, BorderLayout.CENTER);
+        JPanel cartaoSkins = construirPainelSkins();
+
+        cartaoTabela.setMinimumSize(new Dimension(0, 200));
+        cartaoSkins.setMinimumSize(new Dimension(0, 200));
+
+        JSplitPane divisor = new JSplitPane(
+                JSplitPane.VERTICAL_SPLIT, cartaoTabela, cartaoSkins);
+        divisor.setResizeWeight(0.55);
+        divisor.setDividerSize(12);
+        divisor.setBorder(null);
+        divisor.setBackground(FUNDO);
+        divisor.setContinuousLayout(true);
+
+        principal.add(divisor, BorderLayout.CENTER);
         principal.add(rodape, BorderLayout.SOUTH);
 
         setContentPane(principal);
@@ -277,6 +326,223 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
         return botao;
     }
 
+
+      // =====================================
+    // SKINS DA COLEÇÃO SELECIONADA
+    // =====================================
+    private JPanel construirPainelSkins() {
+
+        labelTituloSkins = new JLabel("Skins da coleção");
+        labelTituloSkins.setFont(new Font("SansSerif", Font.BOLD, 16));
+        labelTituloSkins.setForeground(AZUL);
+
+        painelSkins = new JPanel();
+        painelSkins.setLayout(new BoxLayout(painelSkins, BoxLayout.X_AXIS));
+        painelSkins.setBackground(BRANCO);
+        painelSkins.setBorder(new EmptyBorder(10, 10, 10, 10));
+
+        JScrollPane scroll = new JScrollPane(
+                painelSkins,
+                ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scroll.setBorder(new LineBorder(new Color(230, 230, 240)));
+        scroll.getViewport().setBackground(BRANCO);
+        scroll.getHorizontalScrollBar().setUnitIncrement(24);
+
+        JPanel cartao = new PainelArredondado(BRANCO, new Color(230, 232, 242));
+        cartao.setLayout(new BorderLayout(0, 12));
+        cartao.setBorder(new EmptyBorder(18, 22, 18, 22));
+        cartao.add(labelTituloSkins, BorderLayout.NORTH);
+        cartao.add(scroll, BorderLayout.CENTER);
+
+        mostrarMensagemSkins("Clique em uma coleção da tabela para ver as skins dela.");
+
+        return cartao;
+    }
+
+    private void mostrarMensagemSkins(String mensagem) {
+
+        painelSkins.removeAll();
+
+        JLabel aviso = new JLabel(mensagem);
+        aviso.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        aviso.setForeground(new Color(115, 115, 130));
+
+        painelSkins.add(aviso);
+        painelSkins.revalidate();
+        painelSkins.repaint();
+    }
+
+    private void mostrarSkinsDaColecao() {
+
+        if (painelSkins == null) {
+            return;
+        }
+
+        int id = obterIdSelecionado();
+
+        if (id == -1) {
+            labelTituloSkins.setText("Skins da coleção");
+            mostrarMensagemSkins("Clique em uma coleção da tabela para ver as skins dela.");
+            return;
+        }
+
+        try {
+
+            Colecao colecao = daoColecao.buscar(id);
+            List<ItemColecao> itens = colecao.getItens();
+
+            labelTituloSkins.setText(
+                    "Skins da coleção \"" + colecao.getNome() + "\" (" + itens.size() + ")");
+
+            if (itens.isEmpty()) {
+                mostrarMensagemSkins("Esta coleção ainda não tem skins.");
+                return;
+            }
+
+            painelSkins.removeAll();
+
+            for (ItemColecao item : itens) {
+                if (item.getSkin() != null) {
+                    painelSkins.add(criarCartaoSkin(item));
+                    painelSkins.add(Box.createHorizontalStrut(12));
+                }
+            }
+
+            painelSkins.revalidate();
+            painelSkins.repaint();
+
+        } catch (PersistenceException e) {
+
+            mostrarMensagemSkins("Não foi possível carregar as skins desta coleção.");
+        }
+    }
+
+    private JPanel criarCartaoSkin(ItemColecao item) {
+
+        Skin skin = item.getSkin();
+
+        JPanel cartao = new JPanel(new BorderLayout(0, 8));
+        cartao.setBackground(new Color(248, 249, 255));
+        cartao.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(225, 228, 242)),
+                new EmptyBorder(10, 10, 10, 10)));
+
+        Dimension tamanho = new Dimension(190, 215);
+        cartao.setPreferredSize(tamanho);
+        cartao.setMinimumSize(tamanho);
+        cartao.setMaximumSize(tamanho);
+
+        JLabel imagem = new JLabel("Carregando...", SwingConstants.CENTER);
+        imagem.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        imagem.setForeground(new Color(130, 130, 145));
+        imagem.setPreferredSize(new Dimension(170, 110));
+
+        String jogo = skin.getJogo() == null ? "-" : skin.getJogo();
+        String raridade = skin.getRaridade() == null ? "-" : skin.getRaridade();
+
+        JLabel nome = new JLabel(skin.getNome());
+        nome.setFont(new Font("SansSerif", Font.BOLD, 13));
+        nome.setForeground(AZUL);
+        nome.setToolTipText(skin.getNome());
+        nome.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel detalhes = new JLabel(jogo + " • " + raridade);
+        detalhes.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        detalhes.setForeground(new Color(115, 115, 130));
+        detalhes.setToolTipText(jogo + " • " + raridade);
+        detalhes.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel quantidade = new JLabel("Quantidade: " + item.getQuantidade());
+        quantidade.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        quantidade.setForeground(new Color(115, 115, 130));
+        quantidade.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel info = new JPanel();
+        info.setOpaque(false);
+        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+        info.add(nome);
+        info.add(Box.createVerticalStrut(3));
+        info.add(detalhes);
+        info.add(Box.createVerticalStrut(3));
+        info.add(quantidade);
+
+        cartao.add(imagem, BorderLayout.NORTH);
+        cartao.add(info, BorderLayout.CENTER);
+
+        carregarImagem(skin.getImagemUrl(), imagem);
+
+        return cartao;
+    }
+
+    private void carregarImagem(String urlTexto, JLabel destino) {
+
+        if (urlTexto == null || urlTexto.isBlank()) {
+            destino.setText("Sem imagem");
+            return;
+        }
+
+        ImageIcon emCache = cacheImagens.get(urlTexto);
+
+        if (emCache != null) {
+            destino.setText("");
+            destino.setIcon(emCache);
+            return;
+        }
+
+        carregadorImagens.submit(() -> {
+
+            ImageIcon icone = baixarImagem(urlTexto);
+
+            SwingUtilities.invokeLater(() -> {
+                if (icone != null) {
+                    cacheImagens.put(urlTexto, icone);
+                    destino.setText("");
+                    destino.setIcon(icone);
+                } else {
+                    destino.setText("Sem imagem");
+                }
+            });
+        });
+    }
+
+    // Roda fora da thread da interface. Devolve null se não conseguir baixar.
+    private ImageIcon baixarImagem(String urlTexto) {
+
+        try {
+
+            URLConnection conexao = URI.create(urlTexto).toURL().openConnection();
+            conexao.setConnectTimeout(5000);
+            conexao.setReadTimeout(8000);
+            conexao.setRequestProperty("User-Agent", "Mozilla/5.0");
+
+            try (InputStream entrada = conexao.getInputStream()) {
+
+                BufferedImage original = ImageIO.read(entrada);
+
+                if (original == null) {
+                    return null;
+                }
+
+                // Cabe em 170x110 mantendo a proporção
+                double escala = Math.min(
+                        170.0 / original.getWidth(),
+                        110.0 / original.getHeight());
+
+                int largura = Math.max(1, (int) (original.getWidth() * escala));
+                int altura = Math.max(1, (int) (original.getHeight() * escala));
+
+                Image reduzida = original.getScaledInstance(
+                        largura, altura, Image.SCALE_SMOOTH);
+
+                return new ImageIcon(reduzida);
+            }
+
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     // =====================================
     // OPERAÇÕES
     // =====================================
@@ -289,11 +555,11 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
             Colecao[] colecoes = daoColecao.carregar();
 
             for (Colecao c : colecoes) {
-                modeloTabela.addRow(new Object[]{
-                    c.getId(),
-                    c.getUsuario() != null ? c.getUsuario().getNome() : "Sem dono",
-                    c.getNome(),
-                    c.getItens().size()
+                modeloTabela.addRow(new Object[] {
+                        c.getId(),
+                        c.getUsuario() != null ? c.getUsuario().getNome() : "Sem dono",
+                        c.getNome(),
+                        c.getItens().size()
                 });
             }
 
@@ -303,8 +569,7 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
 
         labelTotal.setText(
                 modeloTabela.getRowCount()
-                + (modeloTabela.getRowCount() == 1 ? " coleção" : " coleções")
-        );
+                        + (modeloTabela.getRowCount() == 1 ? " coleção" : " coleções"));
     }
 
     private void buscarColecao() {
@@ -324,8 +589,7 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
             daoColecao.buscar(id);
 
             ordenadorTabela.setRowFilter(
-                    RowFilter.numberFilter(RowFilter.ComparisonType.EQUAL, id, 0)
-            );
+                    RowFilter.numberFilter(RowFilter.ComparisonType.EQUAL, id, 0));
 
         } catch (NumberFormatException e) {
 
@@ -367,8 +631,7 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
                     this,
                     "Erro ao criar coleção:\n" + e.getMessage(),
                     "Erro",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -405,8 +668,7 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
                     this,
                     "Erro ao atualizar coleção:\n" + e.getMessage(),
                     "Erro",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -424,8 +686,7 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
                 "Tem certeza que deseja excluir a coleção de ID " + id + "?",
                 "Confirmar exclusão",
                 JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE
-        );
+                JOptionPane.WARNING_MESSAGE);
 
         if (confirmacao != JOptionPane.YES_OPTION) {
             return;
@@ -445,8 +706,7 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
                     this,
                     "Erro ao excluir coleção:\n" + e.getMessage(),
                     "Erro",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -488,8 +748,7 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
                     formulario,
                     tituloJanela,
                     JOptionPane.OK_CANCEL_OPTION,
-                    JOptionPane.PLAIN_MESSAGE
-            );
+                    JOptionPane.PLAIN_MESSAGE);
 
             if (resultado != JOptionPane.OK_OPTION) {
                 return null;
@@ -550,8 +809,7 @@ public class FrameGerenciarColecoes extends javax.swing.JFrame {
 
             g2.setRenderingHint(
                     RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
-            );
+                    RenderingHints.VALUE_ANTIALIAS_ON);
 
             g2.setColor(corFundo);
             g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);

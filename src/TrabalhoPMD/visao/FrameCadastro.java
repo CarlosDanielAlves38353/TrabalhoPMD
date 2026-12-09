@@ -1,371 +1,325 @@
-
 package TrabalhoPMD.visao;
-import java.awt.Color;
-import java.awt.Font;
-import java.util.HashSet;
-import java.util.Set;
 
 import TrabalhoPMD.dados.BancoDados;
 import TrabalhoPMD.dados.EntidadeDAO;
 import TrabalhoPMD.dados.PersistenceException;
-import TrabalhoPMD.modelo.Usuario;
 import TrabalhoPMD.modelo.Perfil;
+import TrabalhoPMD.modelo.Usuario;
 
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagLayout;
+import java.awt.RenderingHints;
+
+import javax.swing.Box;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
 
-public class FrameCadastro extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameCadastro.class.getName());
+public class FrameCadastro extends JFrame {
 
-   
+    /**
+     * Quem estava logado quando abriu esta tela (menu do usuário), ou null
+     * quando veio da tela inicial. Serve para o "Voltar" levar ao lugar certo.
+     */
+    private final Usuario usuarioOrigem;
+
+    private JTextField campoNome;
+    private JTextField campoEmail;
+    private JPasswordField campoSenha;
+    private JPasswordField campoConfirmar;
+
+    private final Color AZUL = new Color(32, 25, 95);
+    private final Color LAVANDA = new Color(201, 214, 255);
+    private final Color FUNDO = new Color(246, 247, 252);
+    private final Color BRANCO = Color.WHITE;
+
+    private static final String REGEX_EMAIL = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$";
+
     public FrameCadastro() {
-        initComponents();
-          jPanel1.setBackground(new Color(201, 214, 255));
-          Labeltitulo();
-          Labelemail();
-          LabelNome();
-          labelsenha();
+        this(null);
     }
-private void Labeltitulo() {
 
-    TituloCadastro.setFont(
-            new Font("Arial", Font.BOLD, 24)
-    );
+    public FrameCadastro(Usuario usuarioOrigem) {
 
-    TituloCadastro.setForeground(Color.white);
-    TituloCadastro.setText("Criar conta");
-}
+        this.usuarioOrigem = usuarioOrigem;
 
- private void LabelNome(){
-          LabelNome.setFont(new Font("Arial", Font.BOLD, 24));
-          LabelNome.setForeground(Color.white);
-          LabelNome.setText("Nome:");
- }
-    private void Labelemail(){
-          LabelEmail.setFont(new Font("Arial", Font.BOLD, 24));
-          LabelEmail.setForeground(Color.white);
-          LabelEmail.setText("Email:");
+        setTitle("Skin Collection - Cadastro");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(900, 720);
+        setMinimumSize(new Dimension(700, 660));
+        setLocationRelativeTo(null);
+
+        construirInterface();
     }
-    private void labelsenha(){
-          LabelSenha.setFont(new Font("Arial", Font.BOLD, 24));
-          LabelSenha.setForeground(Color.white);
-          LabelSenha.setText("Senha:");
+
+    // =====================================
+    // INTERFACE
+    // =====================================
+    private void construirInterface() {
+
+        boolean novoUsuario = usuarioOrigem != null;
+
+        JLabel titulo = new JLabel(novoUsuario ? "Novo usuário" : "Criar conta");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 27));
+        titulo.setForeground(AZUL);
+        titulo.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+
+        JLabel subtitulo = new JLabel(novoUsuario
+                ? "Cadastre um novo usuário no sistema."
+                : "Preencha os dados para criar a sua conta.");
+        subtitulo.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        subtitulo.setForeground(new Color(110, 110, 125));
+        subtitulo.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+
+        campoNome = new JTextField();
+        campoEmail = new JTextField();
+        campoSenha = new JPasswordField();
+        campoConfirmar = new JPasswordField();
+
+        JButton botaoCriar = criarBotao(novoUsuario ? "Cadastrar" : "Criar conta", AZUL);
+        JButton botaoVoltar = criarBotao("Voltar", new Color(115, 120, 140));
+
+        botaoCriar.addActionListener(e -> cadastrarUsuario());
+        botaoVoltar.addActionListener(e -> voltar());
+
+        // Enter no último campo também cadastra
+        campoConfirmar.addActionListener(e -> cadastrarUsuario());
+        getRootPane().setDefaultButton(botaoCriar);
+
+        // Cartão central
+        JPanel cartao = new PainelArredondado(BRANCO, new Color(230, 232, 242));
+        cartao.setLayout(new BoxLayout(cartao, BoxLayout.Y_AXIS));
+        cartao.setBorder(new EmptyBorder(32, 38, 32, 38));
+        cartao.setPreferredSize(new Dimension(480, 610));
+
+        cartao.add(titulo);
+        cartao.add(Box.createVerticalStrut(6));
+        cartao.add(subtitulo);
+        cartao.add(Box.createVerticalStrut(26));
+
+        adicionarCampo(cartao, "Nome", campoNome);
+        adicionarCampo(cartao, "E-mail", campoEmail);
+        adicionarCampo(cartao, "Senha", campoSenha);
+        adicionarCampo(cartao, "Confirmar senha", campoConfirmar);
+
+        cartao.add(Box.createVerticalStrut(8));
+        cartao.add(botaoCriar);
+        cartao.add(Box.createVerticalStrut(10));
+        cartao.add(botaoVoltar);
+
+        // Centraliza o cartão na janela
+        JPanel fundo = new JPanel(new GridBagLayout());
+        fundo.setBackground(FUNDO);
+        fundo.add(cartao);
+
+        setContentPane(fundo);
     }
-    
+
+    private void adicionarCampo(JPanel cartao, String rotulo, JComponent campo) {
+
+        JLabel label = new JLabel(rotulo);
+        label.setFont(new Font("SansSerif", Font.BOLD, 13));
+        label.setForeground(AZUL);
+        label.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+
+        campo.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        campo.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+        campo.setPreferredSize(new Dimension(100, 40));
+        campo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        campo.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(220, 222, 235)),
+                new EmptyBorder(5, 10, 5, 10)));
+
+        cartao.add(label);
+        cartao.add(Box.createVerticalStrut(6));
+        cartao.add(campo);
+        cartao.add(Box.createVerticalStrut(16));
+    }
+
+    private JButton criarBotao(String texto, Color cor) {
+
+        JButton botao = new JButton(texto);
+
+        botao.setFont(new Font("SansSerif", Font.BOLD, 13));
+        botao.setForeground(BRANCO);
+        botao.setBackground(cor);
+        botao.setFocusPainted(false);
+        botao.setBorder(new EmptyBorder(10, 16, 10, 16));
+        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        botao.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+        botao.setPreferredSize(new Dimension(100, 44));
+        botao.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+
+        return botao;
+    }
+
+    // =====================================
+    // OPERAÇÕES
+    // =====================================
     private void cadastrarUsuario() {
 
-    String nome = jTextField3.getText().trim();
-    String email = jTextField1.getText().trim();
+        String nome = campoNome.getText().trim();
+        String email = campoEmail.getText().trim();
+        String senha = new String(campoSenha.getPassword());
+        String confirmacao = new String(campoConfirmar.getPassword());
 
-    String senha = new String(
-            jPasswordField1.getPassword()
-    );
+        // Campos vazios
+        if (nome.isEmpty() || email.isEmpty() || senha.isEmpty() || confirmacao.isEmpty()) {
+            avisar("Preencha todos os campos.");
+            return;
+        }
 
-    // Verifica campos vazios
-    if (nome.isEmpty() || email.isEmpty() || senha.isEmpty()) {
+        // Formato básico do e-mail
+        if (!email.matches(REGEX_EMAIL)) {
+            avisar("Digite um e-mail válido.");
+            return;
+        }
 
-        JOptionPane.showMessageDialog(
-                this,
-                "Preencha todos os campos.",
-                "Atenção",
-                JOptionPane.WARNING_MESSAGE
-        );
+        // Senha e confirmação iguais
+        if (!senha.equals(confirmacao)) {
+            avisar("A senha e a confirmação não são iguais.");
+            return;
+        }
 
-        return;
-    }
+        EntidadeDAO<Usuario> daoUsuario
+                = BancoDados.getInstancia().getDAO(Usuario.class);
 
-    // Verifica formato básico do e-mail
-    if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
-
-        JOptionPane.showMessageDialog(
-                this,
-                "Digite um e-mail válido.",
-                "Atenção",
-                JOptionPane.WARNING_MESSAGE
-        );
-
-        return;
-    }
-
-    BancoDados banco = BancoDados.getInstancia();
-
-    EntidadeDAO<Usuario> daoUsuario =
-            banco.getDAO(Usuario.class);
-
-    try {
-
-        Usuario[] usuarios;
-
-        // Carrega os usuários existentes
         try {
 
-            usuarios = daoUsuario.carregar();
+            Usuario[] usuarios;
+
+            try {
+
+                usuarios = daoUsuario.carregar();
+
+            } catch (PersistenceException e) {
+
+                // Conjunto vazio significa que ainda não existem usuários.
+                if ("CARREGAR TODOS".equals(e.getOperacao())) {
+                    usuarios = new Usuario[0];
+                } else {
+                    throw e;
+                }
+            }
+
+            int maiorId = 0;
+            boolean existeAdmin = false;
+
+            // Verifica e-mail duplicado e identifica administradores
+            for (Usuario u : usuarios) {
+
+                if (u.getEmail() != null && u.getEmail().equalsIgnoreCase(email)) {
+                    avisar("Este e-mail já está cadastrado.");
+                    return;
+                }
+
+                if (u.getId() > maiorId) {
+                    maiorId = u.getId();
+                }
+
+                if (u.getPerfil() == Perfil.ADMIN) {
+                    existeAdmin = true;
+                }
+            }
+
+            // O primeiro usuário do sistema será administrador.
+            Perfil perfil = existeAdmin ? Perfil.USUARIO : Perfil.ADMIN;
+
+            Usuario novo = new Usuario(maiorId + 1, nome, email, senha, perfil);
+
+            daoUsuario.salvar(novo);
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Conta criada com sucesso!\n"
+                    + "ID: " + novo.getId() + "\n"
+                    + "Perfil: " + perfil,
+                    "Cadastro realizado",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            voltar();
 
         } catch (PersistenceException e) {
 
-            // Conjunto vazio significa que ainda não existem usuários.
-            if ("CARREGAR TODOS".equals(e.getOperacao())) {
-
-                usuarios = new Usuario[0];
-
-            } else {
-                throw e;
-            }
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Não foi possível cadastrar o usuário:\n" + e.getMessage(),
+                    "Erro de persistência",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
-
-        int maiorId = 0;
-        boolean existeAdmin = false;
-
-        // Verifica e-mail duplicado e identifica administradores
-        for (Usuario usuario : usuarios) {
-
-            if (usuario.getEmail() != null
-                    && usuario.getEmail().equalsIgnoreCase(email)) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Este e-mail já está cadastrado.",
-                        "Cadastro",
-                        JOptionPane.WARNING_MESSAGE
-                );
-
-                return;
-            }
-
-            if (usuario.getId() > maiorId) {
-                maiorId = usuario.getId();
-            }
-
-            if (usuario.getPerfil() == Perfil.ADMIN) {
-                existeAdmin = true;
-            }
-        }
-
-        // Primeiro usuário será administrador.
-        Perfil perfil = existeAdmin
-                ? Perfil.USUARIO
-                : Perfil.ADMIN;
-
-        // Cria o usuário com ID automático
-        Usuario usuario = new Usuario(
-                maiorId + 1,
-                nome,
-                email,
-                senha,
-                perfil
-        );
-
-        // Salva no conjunto
-        daoUsuario.salvar(usuario);
-
-        JOptionPane.showMessageDialog(
-                this,
-                "Conta criada com sucesso!\n"
-                + "Seu ID: " + usuario.getId()
-                + "\nPerfil: " + perfil,
-                "Cadastro realizado",
-                JOptionPane.INFORMATION_MESSAGE
-        );
-
-        // Limpa os campos
-        jTextField3.setText("");
-        jTextField1.setText("");
-        jPasswordField1.setText("");
-
-    } catch (PersistenceException e) {
-
-        JOptionPane.showMessageDialog(
-                this,
-                "Não foi possível cadastrar o usuário:\n"
-                + e.getMessage(),
-                "Erro de persistência",
-                JOptionPane.ERROR_MESSAGE
-        );
     }
-}
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
 
-        TituloEntrar = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel1 = new javax.swing.JLabel();
-        jPanel1 = new javax.swing.JPanel();
-        TituloCadastro = new javax.swing.JLabel();
-        LabelNome = new javax.swing.JLabel();
-        LabelEmail = new javax.swing.JLabel();
-        LabelSenha = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        jTextField3 = new javax.swing.JTextField();
-        jPasswordField1 = new javax.swing.JPasswordField();
-        Voltar = new javax.swing.JButton();
-        CriarConta = new javax.swing.JButton();
+    private void avisar(String mensagem) {
 
-        TituloEntrar.setText("jLabel1");
+        JOptionPane.showMessageDialog(
+                this, mensagem, "Atenção", JOptionPane.WARNING_MESSAGE);
+    }
 
-        jLabel3.setText("jLabel3");
+    private void voltar() {
 
-        jLabel1.setText("jLabel1");
+        JFrame tela = (usuarioOrigem != null)
+                ? new FrameUsuarioMenu(usuarioOrigem)
+                : new FramePrincipal();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setPreferredSize(new java.awt.Dimension(880, 665));
+        tela.setLocationRelativeTo(null);
+        tela.setVisible(true);
 
-        TituloCadastro.setText("Entrar na Conta");
+        this.dispose();
+    }
 
-        LabelNome.setText("Nome");
+    // =====================================
+    // PAINEL ARREDONDADO
+    // =====================================
+    private class PainelArredondado extends JPanel {
 
-        LabelEmail.setText("Email");
+        private final Color corFundo;
+        private final Color corBorda;
 
-        LabelSenha.setText("Senha");
-
-        jTextField1.addActionListener(this::jTextField1ActionPerformed);
-
-        jTextField3.addActionListener(this::jTextField3ActionPerformed);
-
-        jPasswordField1.addActionListener(this::jPasswordField1ActionPerformed);
-
-        Voltar.setText("Voltar");
-        Voltar.addActionListener(this::VoltarActionPerformed);
-
-        CriarConta.setText("Criar Conta");
-        CriarConta.addActionListener(this::CriarContaActionPerformed);
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(254, 254, 254)
-                        .addComponent(TituloCadastro, javax.swing.GroupLayout.PREFERRED_SIZE, 344, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(102, 102, 102)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(LabelEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(LabelSenha, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(LabelNome, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(101, 101, 101)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                            .addComponent(jPasswordField1, javax.swing.GroupLayout.DEFAULT_SIZE, 247, Short.MAX_VALUE)
-                            .addComponent(jTextField3)
-                            .addComponent(jTextField1)))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(24, 24, 24)
-                        .addComponent(Voltar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(221, 221, 221)
-                        .addComponent(CriarConta, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(240, Short.MAX_VALUE))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(23, 23, 23)
-                .addComponent(TituloCadastro, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(47, 47, 47)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(LabelNome, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(59, 59, 59)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(LabelEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(75, 75, 75)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(LabelSenha, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPasswordField1, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(CriarConta, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
-                .addComponent(Voltar, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
-        );
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
-
-    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField3ActionPerformed
-
-    private void jPasswordField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jPasswordField1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jPasswordField1ActionPerformed
-
-    private void VoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_VoltarActionPerformed
-        // TODO add your handling code here:
-        
-        FramePrincipal tela = new FramePrincipal();
-
-    tela.setLocationRelativeTo(null);
-    tela.setVisible(true);
-
-    this.dispose();
-    }//GEN-LAST:event_VoltarActionPerformed
-
-    private void CriarContaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CriarContaActionPerformed
-        cadastrarUsuario();
-    }//GEN-LAST:event_CriarContaActionPerformed
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        public PainelArredondado(Color fundo, Color borda) {
+            this.corFundo = fundo;
+            this.corBorda = borda;
+            setOpaque(false);
         }
-        //</editor-fold>
 
-        /* Create and display the form */
+        @Override
+        protected void paintComponent(Graphics g) {
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(corFundo);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+
+            g2.setColor(corBorda);
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+
+            g2.dispose();
+
+            super.paintComponent(g);
+        }
+    }
+
+    public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new FrameCadastro().setVisible(true));
     }
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton CriarConta;
-    private javax.swing.JLabel LabelEmail;
-    private javax.swing.JLabel LabelNome;
-    private javax.swing.JLabel LabelSenha;
-    private javax.swing.JLabel TituloCadastro;
-    private javax.swing.JLabel TituloEntrar;
-    private javax.swing.JButton Voltar;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPasswordField jPasswordField1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField3;
-    // End of variables declaration//GEN-END:variables
 }
